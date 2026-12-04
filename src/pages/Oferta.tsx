@@ -46,20 +46,43 @@ export default function Oferta() {
   }, []);
 
   const Botao = ({ texto = "QUERO O MEU PLANO" }: { texto?: string }) => (
-    <div className="mt-7">
+    <div className="mt-9">
+      {/* CTA estilo Black Friday: cartão preto com moldura dourada + botão dourado */}
       <button
         onClick={() => comprar(perfilNome)}
-        className="cta-brilho cta-pulsar flex min-h-[68px] w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-5 py-3 text-noite ring-1 ring-[#C98F1F]/40 transition active:scale-[.98]"
+        aria-label={`${texto} — ${PRECO}`}
+        className="cta-bf relative block w-full rounded-[22px] p-[2px] text-left transition active:scale-[.98]"
       >
-        <span className="flex flex-col items-center leading-tight">
-          <span className="whitespace-nowrap text-[1.12rem] font-black tracking-wide">{texto}</span>
-          <span className="mt-0.5 text-sm font-bold text-noite/75">
-            Apenas {PRECO} · M-Pesa ou e-Mola
+        {/* selo do desconto */}
+        <span className="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E0263C] px-4 py-1 text-[12px] font-black uppercase tracking-[.12em] text-white shadow-[0_6px_18px_-4px_rgba(224,38,60,.8)] ring-2 ring-black">
+          🔥 {CONFIG.promocao || "Oferta especial"} · -{DESCONTO}%
+        </span>
+
+        <span className="relative block overflow-hidden rounded-[20px] bg-[radial-gradient(120%_90%_at_50%_0%,#2A2440_0%,#0B0A12_60%)] px-4 pb-4 pt-6">
+          {/* preço */}
+          <span className="relative flex items-end justify-center gap-3">
+            <span className="mb-1.5 text-base font-extrabold text-white/50 line-through decoration-[#E0263C] decoration-2">
+              {PRECO_ANTIGO}
+            </span>
+            <span className="bg-gradient-to-b from-[#FFE9A8] to-[#F2B33D] bg-clip-text text-[2.6rem] font-black leading-none text-transparent drop-shadow-[0_2px_12px_rgba(245,196,81,.45)]">
+              {PRECO}
+            </span>
+          </span>
+          <span className="relative mt-1 block text-center text-[13px] font-extrabold uppercase tracking-wider text-[#FFD978]">
+            Poupa {POUPA} {CONFIG.moeda} · pagamento único
+          </span>
+
+          {/* botão */}
+          <span className="cta-brilho relative mt-3.5 flex min-h-[62px] items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFE08A] via-[#F5C451] to-[#E2A22E] px-4 text-black shadow-[inset_0_-3px_0_rgba(0,0,0,.18),inset_0_2px_0_rgba(255,255,255,.6)]">
+            <span className="whitespace-nowrap text-[1.15rem] font-black uppercase tracking-wide">{texto}</span>
+            <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 fill-none stroke-black stroke-[3]" aria-hidden>
+              <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <span className="relative mt-2.5 block text-center text-[13px] font-bold text-white/70">
+            Pague com M-Pesa ou e-Mola
           </span>
         </span>
-        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 fill-none stroke-noite stroke-[3]" aria-hidden>
-          <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
       </button>
       <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] font-bold opacity-80">
         <span>🔒 Pagamento seguro</span>
