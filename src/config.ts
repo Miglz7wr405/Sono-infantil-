@@ -51,7 +51,9 @@ export const IMAGENS = {
     "1-2": "/imagens/idade-1-2a.jpg",
     "2-3": "/imagens/idade-2-3a.jpg",
   },
-  explicacaoNoite: "/imagens/explicacao-noite.jpg",
+  // Foto do ecrã "Sabia?" do quiz e da secção "Não é culpa sua" da oferta.
+  // Vazio = mostra um cartão com a lua em vez de foto.
+  explicacaoNoite: "",
   maeDescansada: "/imagens/mae-descansada.jpg",
   resultado: "/imagens/resultado.jpg",
   maeCansada: "/imagens/mae-cansada.jpg",
