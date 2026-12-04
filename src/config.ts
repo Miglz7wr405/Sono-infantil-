@@ -22,7 +22,8 @@ export const CONFIG = {
   //  - vimeo:   cole o ID ou o link (ex.: "https://vimeo.com/123456")
   //  - mp4:     caminho/URL do ficheiro (ex.: "/video/vsl.mp4")
   //  capa: imagem que aparece antes de carregar no ▶ play
-  vsl: { tipo: "mp4" as "youtube" | "vimeo" | "mp4", src: "/video/vsl.mp4", capa: "/imagens/vsl-capa.jpg" },
+  //  vertical: true para vídeos em pé (9:16, tipo Reels/Stories); false para horizontais (16:9)
+  vsl: { tipo: "mp4" as "youtube" | "vimeo" | "mp4", src: "/video/vsl-oferta.mp4", capa: "/imagens/vsl-oferta-capa.jpg", vertical: true },
 
   // Vídeo HORIZONTAL que aparece no resultado do quiz, no lugar do texto do perfil.
   // Deixe src vazio para mostrar só o texto curto do perfil.

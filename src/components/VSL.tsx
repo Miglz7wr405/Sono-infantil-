@@ -10,7 +10,7 @@ function idVimeo(src: string) {
   return m ? m[1] : src.trim();
 }
 
-type Video = { tipo: "youtube" | "vimeo" | "mp4"; src: string; capa?: string };
+type Video = { tipo: "youtube" | "vimeo" | "mp4"; src: string; capa?: string; vertical?: boolean };
 
 function BotaoPlay({ onClick, texto }: { onClick?: () => void; texto: string }) {
   return (
@@ -39,7 +39,8 @@ export default function VSL({ video = CONFIG.vsl }: { video?: Video }) {
   const [aTocar, setATocar] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const moldura = "relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_20px_50px_-12px_rgba(0,0,0,.6)] ring-1 ring-white/15";
+  const formato = video.vertical ? "mx-auto aspect-[9/16] max-w-[340px]" : "aspect-video";
+  const moldura = `relative ${formato} w-full overflow-hidden rounded-2xl bg-black shadow-[0_20px_50px_-12px_rgba(0,0,0,.6)] ring-1 ring-white/15`;
 
   if (!src) {
     return (
