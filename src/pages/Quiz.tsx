@@ -180,7 +180,18 @@ export default function Quiz() {
             </Pergunta>
           )}
 
-          {ecra === ANALISAR && <Analisar onFim={() => { evento("Lead"); irPara(RESULTADO); }} />}
+          {ecra === ANALISAR && (
+            <Analisar
+              onFim={() => {
+                // Sem ecrã de resultado: vai direto para a página de vendas
+                evento("Lead");
+                guardarRespostas(resp);
+                const url = `/oferta?perfil=${resp.perfil ?? "rotina"}&idade=${resp.idade ?? "6-12"}`;
+                // pequena pausa para o pixel conseguir enviar o "Lead"
+                window.setTimeout(() => window.location.replace(url), 300);
+              }}
+            />
+          )}
 
           {ecra === RESULTADO && <Resultado resp={resp} onRefazer={() => irPara(1)} />}
         </main>
