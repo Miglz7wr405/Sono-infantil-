@@ -29,19 +29,22 @@ export function guardarRespostas(r: Respostas) {
   }
 }
 
-export const PERFIS: Record<Perfil, { nome: string; texto: string }> = {
+export const PERFIS: Record<Perfil, { nome: string; texto: string; resumo: string }> = {
   colo: {
     nome: "Perfil Dependente do Colo",
+    resumo: "Só adormece ao colo ou na vossa cama — por isso, quando acorda entre ciclos de sono, precisa de si. Isto desaprende-se com a rotina certa.",
     texto:
       "O seu bebé aprendeu que só adormece ao colo ou na vossa cama. Por isso, sempre que acorda entre ciclos de sono (o que é normal!), precisa de si para voltar a dormir. A boa notícia: isto aprende-se e desaprende-se com uma rotina certa.",
   },
   mamachupeta: {
     nome: "Perfil Mamã-Chupeta",
+    resumo: "Associa mamar a adormecer e acorda para mamar mesmo sem fome. Dá para separar as duas coisas, com carinho.",
     texto:
       "O seu bebé associa mamar a adormecer e acorda para mamar mesmo sem fome. Dá para separar as duas coisas, com carinho, sem o deixar a chorar sozinho.",
   },
   rotina: {
     nome: "Perfil Rotina Desregulada",
+    resumo: "O corpo dele não sabe quando é hora de dormir. Uma rotina simples e sempre igual acerta o relógio interno.",
     texto:
       "O corpo do seu bebé não sabe quando é hora de dormir, porque cada dia é diferente. Uma rotina simples e sempre igual ajuda a acertar o relógio interno.",
   },

@@ -13,10 +13,10 @@ import {
 } from "../lib/quiz";
 import { Logo, Estrelas } from "../components/Decor";
 
-// Ecrãs: 0 capa · 1 P1 · 2 P2 · 3 P3 · 4 explicação · 5 P4 · 6 explicação · 7 P5 · 8 a analisar · 9 resultado
-const TOTAL_PASSOS = 7;
-const ANALISAR = 8;
-const RESULTADO = 9;
+// Ecrãs: 0 capa · 1 P1 · 2 P2 · 3 P3 · 4 explicação · 5 P4 · 6 P5 · 7 a analisar · 8 resultado
+const TOTAL_PASSOS = 6;
+const ANALISAR = 7;
+const RESULTADO = 8;
 
 type Opcao = { label: string; emoji: string; aplicar: (r: Respostas) => Respostas };
 
@@ -126,7 +126,7 @@ export default function Quiz() {
           {ecra === 0 && <Capa onComecar={() => irPara(1)} />}
 
           {ecra === 1 && (
-            <Pergunta titulo="Qual é a idade do seu bebé?" etapa="Para começarmos">
+            <Pergunta titulo="Qual é a idade do seu bebé?">
               <div className="grid grid-cols-2 gap-3">
                 {IDADE_OPCOES.map((o) => (
                   <button
@@ -163,7 +163,6 @@ export default function Quiz() {
               img={IMAGENS.explicacaoNoite}
               titulo="Sabia? 💡"
               texto="A forma como o bebé adormece é a razão nº 1 para ele acordar a meio da noite."
-              sub="Todos acordamos entre ciclos de sono. O que muda é a forma como o bebé volta a adormecer — e isso aprende-se."
               onContinuar={() => irPara(5)}
             />
           )}
@@ -175,15 +174,6 @@ export default function Quiz() {
           )}
 
           {ecra === 6 && (
-            <Explicacao
-              img={IMAGENS.maeDescansada}
-              titulo="Imagine isto ☀️"
-              texto="Mamãs que resolvem o sono do bebé recuperam o descanso, a paciência e a alegria do dia a dia."
-              onContinuar={() => irPara(7)}
-            />
-          )}
-
-          {ecra === 7 && (
             <Pergunta titulo="Se existisse um plano simples, de 7 dias, que ajuda bebés a dormir melhor SEM os deixar a chorar sozinhos, gostaria de ver o plano para o SEU bebé?">
               <Opcoes lista={P5} escolhido={escolhido} onEscolher={(o) => responder(o.label, o.aplicar(resp))} />
             </Pergunta>
@@ -211,19 +201,19 @@ function Capa({ onComecar }: { onComecar: () => void }) {
           width={1080}
           height={1350}
           fetchPriority="high"
-          className="aspect-[4/5] max-h-[52vh] w-full object-cover"
+          className="aspect-[4/3] max-h-[34vh] w-full object-cover"
         />
       </div>
-      <h1 className="mt-6 text-center text-[1.75rem] font-extrabold leading-tight">
+      <h1 className="mt-4 text-center text-[1.6rem] font-extrabold leading-tight">
         O seu bebé acorda várias vezes durante a noite?
       </h1>
-      <p className="mt-3 text-center text-lg leading-relaxed text-noite/80">
+      <p className="mt-2 text-center text-[1.05rem] leading-relaxed text-noite/80">
         Responda a 5 perguntas rápidas e descubra o <strong className="text-noite">perfil de sono do seu bebé</strong> — e
         o próximo passo para noites mais calmas.
       </p>
       <button
         onClick={onComecar}
-        className="mt-6 min-h-[56px] w-full rounded-2xl bg-lua px-6 text-lg font-extrabold text-noite shadow-md transition active:scale-[.98]"
+        className="mt-5 min-h-[56px] w-full rounded-2xl bg-lua px-6 text-lg font-extrabold text-noite shadow-md transition active:scale-[.98]"
       >
         Começar (leva 1 minuto) →
       </button>
@@ -289,13 +279,13 @@ function Explicacao({
 }) {
   return (
     <section className="pt-4 text-center">
-      <img src={img} alt="" width={1080} height={1080} className="aspect-square w-full rounded-3xl object-cover shadow-md" />
-      <p className="mt-5 text-lg font-extrabold text-lilas">{titulo}</p>
-      <h2 className="mt-1 text-2xl font-extrabold leading-snug">{texto}</h2>
+      <img src={img} alt="" width={1080} height={1080} className="aspect-[4/3] w-full rounded-3xl object-cover shadow-md" />
+      <p className="mt-4 text-lg font-extrabold text-lilas">{titulo}</p>
+      <h2 className="mt-1 text-xl font-extrabold leading-snug">{texto}</h2>
       {sub && <p className="mt-3 text-lg text-noite/80">{sub}</p>}
       <button
         onClick={onContinuar}
-        className="mt-6 min-h-[56px] w-full rounded-2xl bg-noite px-6 text-lg font-extrabold text-white shadow-md transition active:scale-[.98]"
+        className="mt-5 min-h-[56px] w-full rounded-2xl bg-noite px-6 text-lg font-extrabold text-white shadow-md transition active:scale-[.98]"
       >
         Continuar →
       </button>
@@ -303,41 +293,47 @@ function Explicacao({
   );
 }
 
-const MSGS = [
-  "A analisar as suas respostas…",
-  "A identificar o perfil de sono do bebé…",
-  "A preparar o seu plano personalizado…",
-];
+const MSGS = ["A analisar as suas respostas…", "A identificar o perfil de sono…", "A preparar o seu plano…"];
+const DURACAO = 2000;
 
 function Analisar({ onFim }: { onFim: () => void }) {
   const [pct, setPct] = useState(0);
   useEffect(() => {
     const inicio = Date.now();
     const id = window.setInterval(() => {
-      const p = Math.min(100, Math.round(((Date.now() - inicio) / 3000) * 100));
+      const p = Math.min(100, Math.round(((Date.now() - inicio) / DURACAO) * 100));
       setPct(p);
       if (p >= 100) {
         window.clearInterval(id);
-        window.setTimeout(onFim, 250);
+        window.setTimeout(onFim, 200);
       }
-    }, 50);
+    }, 40);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const msg = MSGS[Math.min(2, Math.floor(pct / 34))];
+  const r = 44;
+  const c = 2 * Math.PI * r;
   return (
-    <section className="flex min-h-[85vh] flex-col items-center justify-center text-center">
-      <div className="relative flex h-44 w-44 items-center justify-center rounded-full bg-noite shadow-xl">
-        <Estrelas />
-        <span className="anim-lua text-7xl" aria-hidden>
-          🌙
+    <section className="flex min-h-[80vh] flex-col items-center justify-center text-center">
+      <div className="relative h-28 w-28">
+        <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden>
+          <circle cx="50" cy="50" r={r} fill="none" stroke="#EEEAF8" strokeWidth="8" />
+          <circle
+            cx="50"
+            cy="50"
+            r={r}
+            fill="none"
+            stroke="#7C6BB0"
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - pct / 100)}
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center text-2xl font-extrabold" aria-live="polite">
+          {pct}%
         </span>
-      </div>
-      <p className="mt-8 text-5xl font-extrabold text-lilas" aria-live="polite">
-        {pct}%
-      </p>
-      <div className="mt-4 h-2.5 w-full max-w-xs overflow-hidden rounded-full bg-lilas-claro">
-        <div className="h-full rounded-full bg-lua" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-5 text-lg font-bold">{msg}</p>
     </section>
@@ -349,63 +345,45 @@ function Resultado({ resp, onRefazer }: { resp: Respostas; onRefazer: () => void
   const idade = resp.idade ?? "6-12";
   const nivel = nivelDe(resp.acordares);
   const P = PERFIS[perfil];
-  const I = IDADES[idade];
   const larg = { leve: "33%", moderada: "66%", alta: "92%" }[nivel];
   const cor = { leve: "bg-lilas", moderada: "bg-lua", alta: "bg-[#E8804F]" }[nivel];
   const href = `/oferta?perfil=${perfil}&idade=${idade}`;
 
   return (
-    <section className="pt-4">
-      <div className="flex justify-center py-2">
+    <section className="pt-3">
+      <div className="flex justify-center">
         <Logo />
       </div>
-      <div className="mt-2 rounded-2xl bg-noite px-4 py-3 text-center text-base font-semibold text-white">
-        ✨ Com base nas suas respostas, preparámos isto <strong className="text-lua">para o caso do SEU bebé</strong>.
-      </div>
-      <img
-        src={IMAGENS.resultado}
-        alt="Lua e estrelas sobre um bebé a dormir"
-        width={1080}
-        height={1080}
-        className="mt-4 aspect-[4/3] w-full rounded-3xl object-cover shadow-md"
-      />
-      <p className="mt-5 text-center text-base font-bold uppercase tracking-wider text-lilas">O seu resultado</p>
-      <h1 className="mt-1 text-center text-[1.7rem] font-extrabold leading-tight">
+      <p className="mt-3 rounded-xl bg-noite px-3 py-2 text-center text-sm font-semibold text-white">
+        ✨ Preparado <strong className="text-lua">para o caso do SEU bebé</strong> · {IDADES[idade].faixa}
+      </p>
+      <h1 className="mt-4 text-center text-[1.6rem] font-extrabold leading-tight">
         O seu bebé tem o <span className="text-lilas">{P.nome}</span>
       </h1>
-      <p className="mt-4 text-lg leading-relaxed">{P.texto}</p>
+      <p className="mt-3 text-center text-[1.05rem] leading-relaxed text-noite/85">{P.resumo}</p>
 
-      <div className="mt-5 rounded-2xl bg-white p-4 shadow-sm">
+      <div className="mt-4 rounded-2xl bg-white px-4 py-3 shadow-sm">
         <div className="flex items-center justify-between text-base font-bold">
-          <span>Nível de interrupção do sono</span>
+          <span>Interrupção do sono</span>
           <span className="capitalize text-lilas">{nivel}</span>
         </div>
-        <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-lilas-claro">
+        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-lilas-claro">
           <div className={`h-full rounded-full ${cor}`} style={{ width: larg }} />
         </div>
-        <div className="mt-1 flex justify-between text-sm text-noite/70">
-          <span>Leve</span>
-          <span>Moderada</span>
-          <span>Alta</span>
-        </div>
-      </div>
-
-      <div className="mt-4 rounded-2xl border-l-4 border-lilas bg-lilas-claro p-4 text-lg leading-relaxed">
-        👶 Para bebés de <strong>{I.faixa}</strong>, o plano começa por {I.inicio}
       </div>
 
       <a
         href={href}
-        className="mt-6 flex min-h-[60px] w-full items-center justify-center rounded-2xl bg-lua px-6 text-center text-lg font-extrabold text-noite shadow-lg transition active:scale-[.98]"
+        className="mt-5 flex min-h-[60px] w-full items-center justify-center rounded-2xl bg-lua px-6 text-center text-lg font-extrabold text-noite shadow-lg transition active:scale-[.98]"
       >
         VER O MEU PLANO DE 7 DIAS →
       </a>
-      <button onClick={onRefazer} className="mt-3 min-h-[48px] w-full text-base font-semibold text-noite/70 underline">
-        Refazer o teste
-      </button>
-      <p className="mt-4 text-center text-sm text-noite/70">
+      <p className="mt-3 text-center text-sm text-noite/70">
         Este teste é informativo e não substitui a consulta com o pediatra.
       </p>
+      <button onClick={onRefazer} className="mt-1 min-h-[48px] w-full text-sm font-semibold text-noite/60 underline">
+        Refazer o teste
+      </button>
     </section>
   );
 }
