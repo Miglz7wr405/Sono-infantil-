@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-creme text-noite font-sans antialiased; font-size: 16px; }
+img { max-width: 100%; height: auto; }
+
+@keyframes brilhar { 0%,100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes flutuar { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes entrar { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.anim-estrela { animation: brilhar 1.6s ease-in-out infinite; }
+.anim-lua { animation: flutuar 3s ease-in-out infinite; }
+.anim-entrar { animation: entrar .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .anim-estrela, .anim-lua, .anim-entrar { animation: none; } }

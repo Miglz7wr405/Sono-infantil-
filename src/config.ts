@@ -1,0 +1,49 @@
+// =====================================================================
+//  CONFIGURAÇÃO DO FUNIL — muda tudo aqui, não precisa de mexer no resto
+// =====================================================================
+
+export const CONFIG = {
+  // Número de WhatsApp: 258 + número, sem "+" nem espaços. Ex.: "258841234567"
+  whatsapp: "2588XXXXXXXX",
+
+  // Preço
+  preco: 350,
+  precoAntigo: 900,
+  moeda: "MT",
+
+  // Vídeo de vendas (VSL). Deixe src vazio para mostrar "Vídeo em breve".
+  //  - youtube: cole o ID ou o link (ex.: "https://youtu.be/abc123")
+  //  - vimeo:   cole o ID ou o link (ex.: "https://vimeo.com/123456")
+  //  - mp4:     caminho/URL do ficheiro (ex.: "/video/vsl.mp4")
+  vsl: { tipo: "youtube" as "youtube" | "vimeo" | "mp4", src: "" },
+
+  // 0 = botão debaixo do vídeo sempre visível. Ex.: 45 = aparece aos 45 segundos.
+  mostrarBotaoAposSegundos: 0,
+
+  // IDs dos pixels (deixe vazio se não usar)
+  pixelFacebook: "",
+  pixelTikTok: "",
+};
+
+// Testemunhos REAIS de clientes. Enquanto estiver vazio, as secções de
+// provas/testemunhos ficam escondidas. NÃO inventar.
+// Exemplo: { nome: "Ana", cidade: "Maputo", texto: "…", foto: "/imagens/ana.jpg" }
+export const TESTEMUNHOS: { nome: string; cidade: string; texto: string; foto?: string }[] = [];
+
+// Imagens (ficheiros em /public/imagens). Para trocar, substitua o ficheiro
+// com o mesmo nome ou mude o caminho aqui.
+export const IMAGENS = {
+  capaQuiz: "/imagens/capa-quiz.jpg",
+  idade: {
+    "0-6": "/imagens/idade-0-6m.jpg",
+    "6-12": "/imagens/idade-6-12m.jpg",
+    "1-2": "/imagens/idade-1-2a.jpg",
+    "2-3": "/imagens/idade-2-3a.jpg",
+  },
+  explicacaoNoite: "/imagens/explicacao-noite.jpg",
+  maeDescansada: "/imagens/mae-descansada.jpg",
+  resultado: "/imagens/resultado.jpg",
+  maeCansada: "/imagens/mae-cansada.jpg",
+  mockupProduto: "/imagens/mockup-produto.jpg",
+  vslPlaceholder: "/imagens/vsl-placeholder.jpg",
+};
