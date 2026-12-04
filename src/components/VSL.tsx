@@ -10,78 +10,104 @@ function idVimeo(src: string) {
   return m ? m[1] : src.trim();
 }
 
-type Video = { tipo: "youtube" | "vimeo" | "mp4"; src: string };
+type Video = { tipo: "youtube" | "vimeo" | "mp4"; src: string; capa?: string };
+
+function BotaoPlay({ onClick, texto }: { onClick?: () => void; texto: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={texto}
+      className="group absolute inset-0 flex flex-col items-center justify-center gap-3 bg-noite/35 text-white"
+    >
+      <span className="relative flex h-20 w-20 items-center justify-center">
+        <span className="absolute inset-0 animate-ping rounded-full bg-lua/40" aria-hidden />
+        <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-lua shadow-[0_8px_30px_rgba(245,196,81,.55)] transition group-active:scale-95">
+          <svg viewBox="0 0 24 24" className="ml-1 h-9 w-9 fill-noite" aria-hidden>
+            <path d="M8 5.5v13a1 1 0 0 0 1.53.85l10.2-6.5a1 1 0 0 0 0-1.7L9.53 4.65A1 1 0 0 0 8 5.5Z" />
+          </svg>
+        </span>
+      </span>
+      <span className="rounded-full bg-noite/70 px-4 py-1.5 text-sm font-extrabold tracking-wide">{texto}</span>
+    </button>
+  );
+}
 
 export default function VSL({ video = CONFIG.vsl }: { video?: Video }) {
   const { tipo, src } = video;
-  const [comSom, setComSom] = useState(false);
+  const capa = video.capa || IMAGENS.vslPlaceholder;
+  const [aTocar, setATocar] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const moldura = "relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_20px_50px_-12px_rgba(0,0,0,.6)] ring-1 ring-white/15";
 
   if (!src) {
     return (
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-noite shadow-lg">
-        <img src={IMAGENS.vslPlaceholder} alt="" width={1280} height={720} className="h-full w-full object-cover opacity-80" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-          <span className="text-4xl" aria-hidden>
-            ▶︎
-          </span>
-          <p className="mt-2 text-lg font-extrabold">Vídeo em breve</p>
+      <div className={moldura}>
+        <img src={capa} alt="" width={1280} height={720} className="h-full w-full object-cover opacity-80" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <p className="rounded-full bg-noite/70 px-4 py-1.5 text-sm font-extrabold text-white">Vídeo em breve</p>
         </div>
       </div>
     );
   }
 
-  const botaoSom = !comSom && (
-    <button
-      onClick={() => {
-        setComSom(true);
-        if (videoRef.current) {
-          videoRef.current.muted = false;
-          videoRef.current.currentTime = 0;
-          void videoRef.current.play();
-        }
-      }}
-      className="absolute inset-x-0 bottom-3 mx-auto flex min-h-[48px] w-max items-center gap-2 rounded-full bg-lua px-5 text-base font-extrabold text-noite shadow-lg"
-    >
-      🔊 Toque para ouvir
-    </button>
-  );
-
   if (tipo === "mp4") {
     return (
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg">
+      <div className={moldura}>
         <video
           ref={videoRef}
           src={src}
-          poster={IMAGENS.vslPlaceholder}
-          autoPlay
-          muted
+          poster={capa}
           playsInline
-          controls={comSom}
+          controls={aTocar}
           preload="metadata"
-          className="h-full w-full object-contain"
+          onPause={(e) => {
+            if (e.currentTarget.ended) setATocar(false);
+          }}
+          className="h-full w-full object-cover"
         />
-        {botaoSom}
+        {!aTocar && (
+          <BotaoPlay
+            texto="▶ VER O VÍDEO"
+            onClick={() => {
+              setATocar(true);
+              const v = videoRef.current;
+              if (v) {
+                v.muted = false;
+                void v.play();
+              }
+            }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  // YouTube / Vimeo: mostra a capa com o botão play; só carrega o vídeo ao clicar (com som).
+  if (!aTocar) {
+    return (
+      <div className={moldura}>
+        <img src={capa} alt="" width={1280} height={720} className="h-full w-full object-cover" />
+        <BotaoPlay texto="▶ VER O VÍDEO" onClick={() => setATocar(true)} />
       </div>
     );
   }
 
   const url =
     tipo === "youtube"
-      ? `https://www.youtube-nocookie.com/embed/${idYouTube(src)}?autoplay=1&mute=${comSom ? 0 : 1}&playsinline=1&rel=0&modestbranding=1`
-      : `https://player.vimeo.com/video/${idVimeo(src)}?autoplay=1&muted=${comSom ? 0 : 1}&playsinline=1&title=0&byline=0&portrait=0`;
+      ? `https://www.youtube-nocookie.com/embed/${idYouTube(src)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`
+      : `https://player.vimeo.com/video/${idVimeo(src)}?autoplay=1&playsinline=1&title=0&byline=0&portrait=0`;
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg">
+    <div className={moldura}>
       <iframe
-        key={url}
         src={url}
         title="Vídeo Noites Tranquilas"
         allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
         allowFullScreen
         className="h-full w-full"
       />
-      {botaoSom}
     </div>
   );
 }

@@ -11,15 +11,22 @@ export const CONFIG = {
   precoAntigo: 900,
   moeda: "MT",
 
+  // Faixa/selo da promoção (mude o nome quando mudar a campanha).
+  // Ex.: "OFERTA DE DEZEMBRO", "BLACK FRIDAY", "PROMOÇÃO DE NATAL".
+  // Deixe vazio ("") para esconder a faixa.
+  // Escreva só o que for verdade: sem cronómetros nem "últimas vagas" falsos.
+  promocao: "OFERTA DE DEZEMBRO",
+
   // Vídeo de vendas (VSL). Deixe src vazio para mostrar "Vídeo em breve".
   //  - youtube: cole o ID ou o link (ex.: "https://youtu.be/abc123")
   //  - vimeo:   cole o ID ou o link (ex.: "https://vimeo.com/123456")
   //  - mp4:     caminho/URL do ficheiro (ex.: "/video/vsl.mp4")
-  vsl: { tipo: "youtube" as "youtube" | "vimeo" | "mp4", src: "" },
+  //  capa: imagem que aparece antes de carregar no ▶ play
+  vsl: { tipo: "mp4" as "youtube" | "vimeo" | "mp4", src: "/video/vsl.mp4", capa: "/imagens/vsl-capa.jpg" },
 
   // Vídeo HORIZONTAL que aparece no resultado do quiz, no lugar do texto do perfil.
   // Deixe src vazio para mostrar só o texto curto do perfil.
-  vslResultado: { tipo: "youtube" as "youtube" | "vimeo" | "mp4", src: "" },
+  vslResultado: { tipo: "mp4" as "youtube" | "vimeo" | "mp4", src: "/video/vsl.mp4", capa: "/imagens/vsl-capa.jpg" },
 
   // 0 = botão debaixo do vídeo sempre visível. Ex.: 45 = aparece aos 45 segundos.
   mostrarBotaoAposSegundos: 0,

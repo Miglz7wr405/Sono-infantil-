@@ -12,4 +12,10 @@ img { max-width: 100%; height: auto; }
 .anim-estrela { animation: brilhar 1.6s ease-in-out infinite; }
 .anim-lua { animation: flutuar 3s ease-in-out infinite; }
 .anim-entrar { animation: entrar .35s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .anim-estrela, .anim-lua, .anim-entrar { animation: none; } }
+.cta-brilho { position: relative; overflow: hidden; }
+.cta-brilho::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-120%); animation: varrer 2.8s ease-in-out infinite; pointer-events: none; }
+@keyframes varrer { 0%,55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes pulsar { 0%,100% { box-shadow: 0 10px 30px -8px rgba(245,196,81,.75), 0 0 0 0 rgba(245,196,81,.45); } 50% { box-shadow: 0 10px 30px -8px rgba(245,196,81,.75), 0 0 0 10px rgba(245,196,81,0); } }
+.cta-pulsar { animation: pulsar 2.2s ease-in-out infinite; }
+.ceu-noite { background: radial-gradient(120% 70% at 50% 0%, #3B2F6E 0%, #1E2A4A 55%, #141C33 100%); }
+@media (prefers-reduced-motion: reduce) { .anim-estrela, .anim-lua, .anim-entrar, .cta-pulsar, .cta-brilho::after { animation: none; } }

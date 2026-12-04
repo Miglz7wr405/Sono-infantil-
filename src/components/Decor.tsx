@@ -21,7 +21,7 @@ export function Estrelas() {
         <span
           key={i}
           aria-hidden
-          className="anim-estrela absolute text-lg text-lua"
+          className="anim-estrela pointer-events-none absolute text-sm text-lua/70"
           style={{ top: p.top, left: p.left, animationDelay: p.d }}
         >
           ✦

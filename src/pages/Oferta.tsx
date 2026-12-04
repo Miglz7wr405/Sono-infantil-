@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CONFIG, IMAGENS, TESTEMUNHOS } from "../config";
 import VSL from "../components/VSL";
-import { Logo } from "../components/Decor";
+import { Estrelas, Logo } from "../components/Decor";
 import { IDADES, PERFIS, isIdade, isPerfil, lerRespostas, type Idade, type Perfil } from "../lib/quiz";
 import { comprar } from "../lib/whatsapp";
 import { evento } from "../lib/track";
@@ -14,9 +14,15 @@ function lerContexto(): { perfil?: Perfil; idade?: Idade } {
   return { perfil: isPerfil(perfil) ? perfil : undefined, idade: isIdade(idade) ? idade : undefined };
 }
 
+const PRECO = `${CONFIG.preco} ${CONFIG.moeda}`;
+const PRECO_ANTIGO = `${CONFIG.precoAntigo} ${CONFIG.moeda}`;
+const POUPA = CONFIG.precoAntigo - CONFIG.preco;
+const DESCONTO = Math.round((POUPA / CONFIG.precoAntigo) * 100);
+
 export default function Oferta() {
   const [{ perfil, idade }] = useState(lerContexto);
   const perfilNome = perfil ? PERFIS[perfil].nome : undefined;
+  const faixa = idade ? IDADES[idade].faixa : undefined;
   const [mostrarBarra, setMostrarBarra] = useState(false);
   const [botaoVideo, setBotaoVideo] = useState(CONFIG.mostrarBotaoAposSegundos <= 0);
 
@@ -26,7 +32,7 @@ export default function Oferta() {
     window.scrollTo(0, 0);
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setMostrarBarra(max > 0 && window.scrollY / max >= 0.3);
+      setMostrarBarra(max > 0 && window.scrollY / max >= 0.12);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     let t: number | undefined;
@@ -39,313 +45,450 @@ export default function Oferta() {
     };
   }, []);
 
-  const Botao = ({ texto = "QUERO O MEU PLANO DE 7 DIAS →" }: { texto?: string }) => (
-    <button
-      onClick={() => comprar(perfilNome)}
-      className="mt-6 flex min-h-[60px] w-full flex-col items-center justify-center rounded-2xl bg-lua px-5 py-3 text-center text-lg font-extrabold text-noite shadow-lg transition active:scale-[.98]"
-    >
-      {texto}
-      <span className="text-sm font-semibold text-noite/80">
-        Apenas {CONFIG.preco} {CONFIG.moeda} · M-Pesa ou e-Mola
-      </span>
-    </button>
+  const Botao = ({ texto = "QUERO O MEU PLANO" }: { texto?: string }) => (
+    <div className="mt-7">
+      <button
+        onClick={() => comprar(perfilNome)}
+        className="cta-brilho cta-pulsar flex min-h-[68px] w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-5 py-3 text-noite ring-1 ring-[#C98F1F]/40 transition active:scale-[.98]"
+      >
+        <span className="flex flex-col items-center leading-tight">
+          <span className="whitespace-nowrap text-[1.12rem] font-black tracking-wide">{texto}</span>
+          <span className="mt-0.5 text-sm font-bold text-noite/75">
+            Apenas {PRECO} · M-Pesa ou e-Mola
+          </span>
+        </span>
+        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 fill-none stroke-noite stroke-[3]" aria-hidden>
+          <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] font-bold opacity-80">
+        <span>🔒 Pagamento seguro</span>
+        <span>💬 Recebe no WhatsApp</span>
+        <span>🛡️ Garantia 7 dias</span>
+      </p>
+    </div>
   );
 
   const temProvas = TESTEMUNHOS.length > 0;
-  const metade = Math.ceil(TESTEMUNHOS.length / 2);
-  const provasB3 = TESTEMUNHOS.slice(0, metade);
-  const provasB9 = TESTEMUNHOS.length > 1 ? TESTEMUNHOS.slice(metade) : TESTEMUNHOS;
 
   return (
     <div className="min-h-screen bg-creme pb-28">
-      {/* Topo + VSL */}
-      <div className="bg-noite px-4 pb-8 pt-4 text-white">
-        <div className="mx-auto max-w-md">
+      {/* Faixa da promoção */}
+      {CONFIG.promocao && (
+        <div className="bg-lua px-3 py-2 text-center text-[13px] font-extrabold uppercase tracking-wide text-noite">
+          🎁 {CONFIG.promocao} · <s className="opacity-60">{CONFIG.precoAntigo}</s> → {PRECO}
+        </div>
+      )}
+
+      {/* ===================== HERO ===================== */}
+      <header className="ceu-noite relative overflow-hidden px-4 pb-10 pt-5 text-white">
+        <Estrelas />
+        <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-lua/20 blur-3xl" aria-hidden />
+        <div className="relative mx-auto max-w-md">
           <div className="flex justify-center">
             <Logo claro />
           </div>
 
-          {/* BLOCO 1 — Headline + exclusividade */}
           {perfilNome && (
-            <div className="mt-4 rounded-2xl bg-white/10 px-4 py-3 text-center text-base">
-              ✅ Resultado: o seu bebé tem o <strong className="text-lua">{perfilNome}</strong>
+            <div className="mx-auto mt-4 w-max max-w-full rounded-full bg-white/10 px-4 py-1.5 text-center text-[13px] font-bold ring-1 ring-white/15">
+              ✅ Plano indicado para o <span className="text-lua">{perfilNome}</span>
             </div>
           )}
-          <h1 className="mt-4 text-center text-[1.7rem] font-extrabold leading-tight">
-            Como ajudar o seu bebé a dormir a noite toda em <span className="text-lua">7 dias</span> — sem o deixar a chorar
-            sozinho
+
+          <p className="mt-5 text-center text-base font-bold text-[#C9BDF2]">São 3 da manhã. Ele acordou outra vez…</p>
+          <h1 className="mt-2 text-center text-[1.85rem] font-black leading-[1.15]">
+            Ajude o seu bebé a <span className="text-lua">dormir a noite toda</span> em 7 dias — sem o deixar a chorar sozinho
           </h1>
-          {perfilNome && (
-            <p className="mt-3 text-center text-lg text-white/85">
-              Com base nas suas respostas, estes poderão ser os seus resultados.
-            </p>
-          )}
-          <div className="mt-5">
+          <p className="mt-3 text-center text-[1.05rem] leading-relaxed text-white/80">
+            Um plano simples, um passo por noite, feito para mamãs moçambicanas{faixa ? <> com bebés de <strong className="text-white">{faixa}</strong></> : null}.
+          </p>
+
+          <div className="mt-6">
             <VSL />
           </div>
+
           {botaoVideo && <Botao />}
         </div>
-      </div>
+      </header>
 
-      <div className="mx-auto max-w-md px-4">
-        {/* BLOCO 2 — Público-alvo + promessa + botão */}
-        <Secao>
-          <p className="text-xl font-bold leading-relaxed">
-            Mamãs que passavam exatamente pelo mesmo — bebé a acordar 4, 5 vezes por noite — já dormem melhor. 💤
-          </p>
-          <p className="mt-3 text-lg leading-relaxed text-noite/85">
-            {idade ? (
-              <>
-                O Plano Noites Tranquilas foi pensado para bebés como o seu, de <strong>{IDADES[idade].faixa}</strong>: passos
-                simples, um dia de cada vez, com carinho.
-              </>
-            ) : (
-              <>
-                O Plano Noites Tranquilas foi pensado para bebés dos <strong>0 aos 3 anos</strong>: passos simples, um dia de
-                cada vez, com carinho.
-              </>
-            )}
-          </p>
-          <Botao />
-        </Secao>
+      {/* ===================== DOR ===================== */}
+      <section className="bg-white px-4 py-12">
+        <div className="mx-auto max-w-md">
+          <Kicker>Se esta é a sua noite…</Kicker>
+          <h2 className="mt-2 text-center text-[1.6rem] font-black leading-tight">
+            Quantas vezes já viu <span className="text-lilas">estas horas</span> no relógio?
+          </h2>
 
-        {/* BLOCO 3 — Provas (escondido se não houver testemunhos reais) */}
-        {temProvas && (
-          <Secao titulo="O que dizem as mamãs">
-            <Testemunhos lista={provasB3} />
-          </Secao>
-        )}
+          <ol className="relative mt-7 space-y-3 border-l-2 border-dashed border-lilas/40 pl-5">
+            {[
+              ["21:00", "Finalmente adormeceu… ao colo. Pousa-o devagar no berço."],
+              ["23:40", "Acordou. Mais meia hora a embalar."],
+              ["01:15", "Outra vez. Já nem sabe se é fome."],
+              ["03:05", "Está a chorar. A mamã chora também, baixinho."],
+              ["05:30", "Acordado de vez. E o dia ainda nem começou."],
+            ].map(([h, t]) => (
+              <li key={h} className="relative rounded-2xl bg-creme p-4">
+                <span className="absolute -left-[29px] top-5 h-3.5 w-3.5 rounded-full bg-lilas ring-4 ring-white" aria-hidden />
+                <span className="font-mono text-sm font-black text-lilas">{h}</span>
+                <p className="mt-0.5 text-[1.05rem] leading-snug">{t}</p>
+              </li>
+            ))}
+          </ol>
 
-        {/* BLOCO 4 — Bullets de dor */}
-        <Secao titulo="Isto parece-lhe familiar?">
           <img
             src={IMAGENS.maeCansada}
             alt="Mãe cansada com o bebé ao colo durante a noite"
             width={1080}
             height={1080}
             loading="lazy"
-            className="mb-5 aspect-[4/3] w-full rounded-3xl object-cover shadow-md"
+            className="mt-8 aspect-[4/3] w-full rounded-3xl object-cover shadow-lg"
           />
-          <Lista
-            itens={[
-              ["😩", "O bebé acorda 3, 4, 5 vezes por noite e já nem sabe porquê"],
-              ["🍼", "Só adormece a mamar ou ao colo — e acorda mal o pousa"],
-              ["😴", "Vai trabalhar (ou cuidar da casa) sem ter dormido"],
-              ["💬", "Toda a gente dá um conselho diferente e nada resulta"],
-              ["💔", "Sente culpa e pergunta-se o que está a fazer de errado"],
-            ]}
-          />
-        </Secao>
 
-        {/* BLOCO 5 — Cutucar problemas + prova + botão */}
-        <Secao titulo="O cansaço não fica só na noite…">
-          <div className="space-y-4 text-lg leading-relaxed">
-            <p>
-              <strong>Fica no dia seguinte.</strong> Na paciência que acaba cedo, nas discussões por coisas pequenas, no café
-              que já não chega.
-            </p>
-            <p>
-              <strong>E o bebé também sente.</strong> Um bebé que dorme mal fica mais rabugento, chora mais, e as sestas ficam
-              uma confusão.
-            </p>
-            <p>
-              <strong>Quanto mais tempo passa, mais o hábito se instala.</strong> Se o bebé aprendeu a adormecer só de uma
-              forma, vai pedir essa forma em cada acordar.
-            </p>
-            {TESTEMUNHOS[0] && <Testemunhos lista={[TESTEMUNHOS[0]]} />}
-            <div className="rounded-2xl border-l-4 border-lilas bg-lilas-claro p-4">
-              💡 <strong>A boa notícia:</strong> acordar entre ciclos de sono é normal. O que se pode mudar é{" "}
-              <em>como</em> o bebé volta a adormecer — e isso aprende-se, aos poucos.
-            </div>
-          </div>
-          <Botao />
-        </Secao>
-
-        {/* BLOCO 6 — Dor & Solução */}
-        <Secao titulo="Com o Plano Noites Tranquilas…">
-          <div className="space-y-3">
+          <h3 className="mt-8 text-center text-xl font-black">E de manhã, a conta chega:</h3>
+          <div className="mt-4 grid gap-3">
             {[
-              ["Chega de passar a noite acordada", "uma rotina que o bebé entende"],
-              ["Chega de embalar durante horas", "o bebé aprende a adormecer no berço, aos poucos"],
-              ["Chega de conselhos que se contradizem", "um plano claro, um dia de cada vez"],
-              ["Chega de o deixar a chorar sozinho", "um método gradual e com carinho"],
-              ["Chega de dias sem energia", "mais descanso para a mamã e para a família"],
-            ].map(([dor, sol]) => (
-              <div key={dor} className="rounded-2xl bg-white p-4 shadow-sm">
-                <p className="text-base text-noite/70 line-through decoration-[#E8804F]">❌ {dor}</p>
-                <p className="mt-1 text-lg font-bold">✅ {sol}</p>
+              ["😮‍💨", "Acorda mais cansada do que se deitou", "e o café já não chega."],
+              ["😣", "A paciência acaba cedo", "e discute por coisas pequenas."],
+              ["😢", "O bebé fica rabugento", "e as sestas viram uma confusão."],
+              ["💔", "E a culpa não larga", "“o que é que eu estou a fazer de errado?”"],
+            ].map(([i, t, d]) => (
+              <div key={t} className="flex items-start gap-3 rounded-2xl border border-noite/10 p-4">
+                <span className="text-2xl" aria-hidden>
+                  {i}
+                </span>
+                <p className="text-[1.05rem] leading-snug">
+                  <strong>{t}</strong> {d}
+                </p>
               </div>
             ))}
           </div>
-        </Secao>
+        </div>
+      </section>
 
-        {/* BLOCO 7 — Como funciona */}
-        <Secao titulo="Como funciona (é simples)">
-          <ol className="space-y-3">
-            {[
-              ["Paga " + CONFIG.preco + " " + CONFIG.moeda, "por M-Pesa ou e-Mola, do seu telemóvel."],
-              ["Envia o comprovativo", "no WhatsApp, numa mensagem."],
-              ["Recebe o guia no WhatsApp", "logo após confirmarmos o pagamento. Pode começar hoje à noite."],
-            ].map(([t, d], i) => (
-              <li key={t} className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lua text-lg font-extrabold">
-                  {i + 1}
-                </span>
-                <span className="text-lg leading-snug">
-                  <strong>{t}</strong> {d}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </Secao>
+      {/* ===================== VIRAGEM ===================== */}
+      <section className="ceu-noite relative overflow-hidden px-4 py-12 text-white">
+        <Estrelas />
+        <div className="relative mx-auto max-w-md">
+          <Kicker claro>Respire fundo, mamã</Kicker>
+          <h2 className="mt-2 text-center text-[1.75rem] font-black leading-tight">
+            Não é culpa sua. <span className="text-lua">E tem solução.</span>
+          </h2>
+          <div className="mt-5 space-y-4 text-[1.08rem] leading-relaxed text-white/85">
+            <p>
+              Todos nós — adultos e bebés — acordamos várias vezes por noite, entre um ciclo de sono e outro. Nós voltamos a
+              dormir sozinhos. <strong className="text-white">O bebé não sabe.</strong>
+            </p>
+            <p>
+              Se ele só adormece <strong className="text-white">ao colo, a mamar ou a embalar</strong>, cada vez que acorda vai
+              precisar de si outra vez. Não é birra. É simplesmente como ele aprendeu.
+            </p>
+          </div>
+          <img
+            src={IMAGENS.explicacaoNoite}
+            alt="Bebé a dormir tranquilo no berço, de barriga para cima"
+            width={1080}
+            height={1080}
+            loading="lazy"
+            className="mt-6 aspect-[16/10] w-full rounded-3xl object-cover ring-1 ring-white/15"
+          />
+          <div className="mt-6 rounded-2xl bg-white/10 p-5 text-center ring-1 ring-white/15">
+            <p className="text-lg font-extrabold leading-snug">
+              O que aprende, desaprende. 💛
+              <br />
+              <span className="font-semibold text-white/80">
+                Com a rotina certa, o bebé aprende a voltar a dormir — aos poucos e com a mamã sempre por perto.
+              </span>
+            </p>
+          </div>
+        </div>
+      </section>
 
-        {/* BLOCO 8 — Entregáveis + benefícios */}
-        <Secao titulo="O que recebe no guia">
+      {/* ===================== SOLUÇÃO ===================== */}
+      <section className="px-4 py-12">
+        <div className="mx-auto max-w-md">
+          <Kicker>Apresentamos</Kicker>
+          <h2 className="mt-2 text-center text-[1.75rem] font-black leading-tight">
+            Noites Tranquilas
+            <span className="block text-lg font-extrabold text-lilas">O Plano de 7 Dias para o bebé dormir melhor</span>
+          </h2>
           <img
             src={IMAGENS.mockupProduto}
             alt="Guia Noites Tranquilas no telemóvel e no tablet"
             width={1200}
             height={900}
             loading="lazy"
-            className="mb-5 aspect-[4/3] w-full rounded-3xl object-cover shadow-md"
+            className="mt-6 aspect-[4/3] w-full rounded-3xl object-cover shadow-xl"
           />
-          <ul className="space-y-3">
+          <p className="mt-6 text-center text-[1.08rem] leading-relaxed text-noite/85">
+            Um guia no telemóvel que lhe diz <strong>exatamente o que fazer em cada noite</strong>. Sem teorias complicadas, sem
+            conselhos contraditórios, sem deixar o bebé a chorar sozinho.
+          </p>
+
+          {/* Os 7 dias */}
+          <h3 className="mt-10 text-center text-xl font-black">Uma noite de cada vez:</h3>
+          <div className="mt-5 space-y-2.5">
             {[
-              ["Plano de 7 Dias", "sabe exatamente o que fazer em cada dia"],
-              ["Tabela do sono por idade (0–3 anos)", "acerta as sestas e a hora de deitar"],
-              ["Ritual da hora de dormir em 5 passos", "o bebé adormece com mais facilidade"],
-              ["Como tirar o colo/mamar para adormecer", "sem o deixar a chorar sozinho"],
-              ["Os 7 erros que fazem o bebé acordar mais", "e como evitá-los"],
-              ["O que fazer quando ele acorda às 3 da manhã", "passo a passo, sem stress"],
-              ["Bónus: Diário do Sono (7 dias)", "para ver o progresso com os seus olhos"],
-              ["Bónus: ruído branco e canções de embalar", "como usar para acalmar o bebé"],
-            ].map(([e, b]) => (
-              <li key={e} className="flex gap-3 text-lg leading-snug">
-                <span aria-hidden>✅</span>
-                <span>
-                  <strong>{e}</strong> → {b}
+              ["Observar", "Usa o Diário do Sono e descobre o padrão do seu bebé."],
+              ["Hora certa", "Fixa a hora de deitar que o corpo dele precisa."],
+              ["O ritual", "Começa os 5 passos que avisam: “é hora de dormir”."],
+              ["Deitar sonolento", "Ele começa a adormecer no berço, consigo ao lado."],
+              ["Menos colo", "Troca o embalar pela sua presença: mão no peito, “shh”."],
+              ["As 3 da manhã", "Sabe exatamente o que fazer quando ele acorda."],
+              ["Rever e ajustar", "Compara com o Dia 1 e vê o quanto já mudou."],
+            ].map(([t, d], i) => (
+              <div key={t} className="flex items-center gap-4 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-noite/5">
+                <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-noite leading-none text-white">
+                  <span className="text-[10px] font-bold uppercase text-white/60">Dia</span>
+                  <span className="text-lg font-black text-lua">{i + 1}</span>
                 </span>
-              </li>
-            ))}
-          </ul>
-        </Secao>
-
-        {/* BLOCO 9 — Prova social (escondido se vazio) */}
-        {temProvas && (
-          <Secao titulo="Mais mamãs que já dormem melhor">
-            <Testemunhos lista={provasB9} />
-          </Secao>
-        )}
-
-        {/* BLOCO 10 — Vantagens */}
-        <Secao titulo="Porque é que as mamãs escolhem este guia">
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              ["📱", "Lê no telemóvel, sem imprimir"],
-              ["♾️", "É seu para sempre"],
-              ["🗣️", "Linguagem simples, de mãe para mãe"],
-              ["🇲🇿", "Feito para mamãs moçambicanas"],
-              ["👶", "Serve dos 0 aos 3 anos"],
-              ["🤍", "Sem deixar o bebé a chorar sozinho"],
-              ["📒", "Bónus: Diário do Sono"],
-              ["💬", "Suporte por WhatsApp"],
-            ].map(([i, t]) => (
-              <div key={t} className="rounded-2xl bg-white p-3 text-center shadow-sm">
-                <div className="text-2xl" aria-hidden>
-                  {i}
-                </div>
-                <p className="mt-1 text-base font-bold leading-snug">{t}</p>
+                <p className="text-[1.02rem] leading-snug">
+                  <strong>{t}.</strong> {d}
+                </p>
               </div>
             ))}
           </div>
-        </Secao>
 
-        {/* BLOCO 11 — Oferta */}
-        <section className="mt-12 rounded-3xl bg-noite p-6 text-center text-white shadow-xl" id="oferta">
-          <p className="text-base font-bold uppercase tracking-wider text-lua">Oferta especial</p>
-          <h2 className="mt-2 text-2xl font-extrabold">Noites Tranquilas — Plano de 7 Dias</h2>
-          <p className="mt-4 text-lg text-white/80">
-            De{" "}
-            <span className="line-through">
-              {CONFIG.precoAntigo} {CONFIG.moeda}
-            </span>{" "}
-            por apenas
-          </p>
-          <p className="mt-1 text-5xl font-extrabold text-lua">
-            {CONFIG.preco} {CONFIG.moeda}
-          </p>
-          <p className="mt-2 text-base text-white/85">Pagamento único · Acesso para sempre</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm font-bold">
-            {["📲 M-Pesa", "📲 e-Mola", "💬 Entrega pelo WhatsApp"].map((s) => (
-              <span key={s} className="rounded-full bg-white/10 px-3 py-1.5">
-                {s}
-              </span>
+          <Botao />
+        </div>
+      </section>
+
+      {/* ===================== ANTES / DEPOIS ===================== */}
+      <section className="bg-white px-4 py-12">
+        <div className="mx-auto max-w-md">
+          <Kicker>Imagine a diferença</Kicker>
+          <h2 className="mt-2 text-center text-[1.6rem] font-black leading-tight">As suas noites, antes e depois do plano</h2>
+          <div className="mt-6 overflow-hidden rounded-3xl ring-1 ring-noite/10">
+            <div className="grid grid-cols-2 text-center text-sm font-black uppercase tracking-wide">
+              <div className="bg-[#FCE9E1] py-3 text-[#B5502A]">Hoje</div>
+              <div className="bg-[#E4F4EA] py-3 text-[#23794A]">Com o plano</div>
+            </div>
+            {[
+              ["Horas a embalar", "Ritual calmo de 15–30 min"],
+              ["Acorda 4, 5 vezes", "Acorda menos e volta a dormir"],
+              ["Cada dia é diferente", "Horas certas, bebé mais calmo"],
+              ["Conselhos que se contradizem", "Um plano claro, noite a noite"],
+              ["Mamã esgotada e culpada", "Mamã com energia e confiança"],
+            ].map(([a, d]) => (
+              <div key={a} className="grid grid-cols-2 border-t border-noite/10 text-[0.98rem] leading-snug">
+                <p className="flex gap-1.5 bg-[#FFF7F3] p-3 text-noite/70">
+                  <span aria-hidden>✕</span>
+                  {a}
+                </p>
+                <p className="flex gap-1.5 bg-[#F5FBF7] p-3 font-bold">
+                  <span className="text-[#23794A]" aria-hidden>
+                    ✓
+                  </span>
+                  {d}
+                </p>
+              </div>
             ))}
           </div>
-          <Botao />
-        </section>
+          <p className="mt-3 text-center text-sm text-noite/60">Cada bebé tem o seu ritmo — a constância faz a diferença.</p>
+        </div>
+      </section>
 
-        {/* BLOCO 12 — Garantia + FAQ */}
-        <Secao>
-          <div className="rounded-3xl border-2 border-dashed border-lilas bg-white p-5 text-center">
-            <div className="mx-auto flex h-20 w-20 flex-col items-center justify-center rounded-full bg-lua font-extrabold leading-none">
-              <span className="text-2xl">7</span>
-              <span className="text-xs">DIAS</span>
-            </div>
-            <h2 className="mt-3 text-xl font-extrabold">Garantia de 7 dias</h2>
-            <p className="mt-2 text-lg leading-relaxed">
-              Siga o plano 7 dias. Se achar que não ajudou, envie uma mensagem e devolvemos o dinheiro. Sem perguntas.
-            </p>
+      {/* ===================== O QUE RECEBE ===================== */}
+      <section className="px-4 py-12">
+        <div className="mx-auto max-w-md">
+          <Kicker>Tudo o que recebe hoje</Kicker>
+          <h2 className="mt-2 text-center text-[1.6rem] font-black leading-tight">Dentro do guia Noites Tranquilas</h2>
+          <ul className="mt-6 space-y-2.5">
+            {[
+              ["🗓️", "O Plano de 7 Dias", "o que fazer em cada noite, passo a passo"],
+              ["📊", "Tabela do sono por idade (0–3 anos)", "sestas e hora de deitar certas"],
+              ["🌙", "Ritual da hora de dormir em 5 passos", "o sinal que o corpo dele entende"],
+              ["🤱", "Como tirar o colo (ou o mamar) para adormecer", "aos poucos, com carinho"],
+              ["⚠️", "Os 7 erros que fazem o bebé acordar mais", "e como evitá-los"],
+              ["⏰", "O que fazer às 3 da manhã", "6 passos para ele voltar a dormir"],
+              ["🛏️", "Sono seguro", "o essencial para dormir em segurança"],
+            ].map(([i, t, d]) => (
+              <li key={t} className="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-noite/5">
+                <span className="text-2xl" aria-hidden>
+                  {i}
+                </span>
+                <p className="text-[1.02rem] leading-snug">
+                  <strong>{t}</strong>
+                  <span className="block text-noite/70">{d}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-6 text-center text-sm font-black uppercase tracking-widest text-lilas">+ 2 bónus incluídos</p>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            {[
+              ["📒", "Diário do Sono", "veja o progresso noite a noite"],
+              ["🎶", "Ruído branco e canções", "como usar para acalmar o bebé"],
+            ].map(([i, t, d]) => (
+              <div key={t} className="relative rounded-2xl border-2 border-dashed border-lilas/50 bg-lilas-claro p-4 text-center">
+                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-lilas px-2.5 py-0.5 text-[11px] font-black uppercase text-white">
+                  Grátis
+                </span>
+                <div className="text-3xl" aria-hidden>
+                  {i}
+                </div>
+                <p className="mt-1 font-extrabold leading-tight">{t}</p>
+                <p className="mt-1 text-sm leading-snug text-noite/70">{d}</p>
+              </div>
+            ))}
           </div>
-        </Secao>
+        </div>
+      </section>
 
-        <Secao titulo="Perguntas frequentes">
-          <FAQ
-            itens={[
-              ["Como recebo o guia?", "No WhatsApp, logo após confirmarmos o pagamento."],
-              ["Serve para a idade do meu bebé?", "Sim. O guia é para bebés dos 0 aos 3 anos, com uma tabela do sono para cada idade."],
-              ["Vou ter de o deixar a chorar sozinho?", "Não. O método é gradual e com carinho — fica sempre perto dele."],
-              ["Preciso de imprimir?", "Não. Lê tudo no telemóvel."],
-              [
-                "E se o bebé estiver doente?",
-                "Este guia é sobre rotinas de sono. Se o bebé tem febre, dor, ronca muito ou tem alguma dúvida de saúde, procure o pediatra.",
-              ],
-              ["Em quanto tempo vejo diferença?", "Cada bebé é único. Muitas mamãs notam diferença em poucos dias quando seguem a rotina com constância."],
-            ]}
-          />
-        </Secao>
+      {/* ===================== PROVAS (só se houver reais) ===================== */}
+      {temProvas && (
+        <section className="bg-white px-4 py-12">
+          <div className="mx-auto max-w-md">
+            <h2 className="text-center text-[1.6rem] font-black leading-tight">O que dizem as mamãs</h2>
+            <div className="mt-6 space-y-3">
+              {TESTEMUNHOS.map((t, i) => (
+                <figure key={t.nome + i} className="rounded-2xl bg-creme p-4">
+                  <p className="text-lua" aria-hidden>
+                    ★★★★★
+                  </p>
+                  <blockquote className="mt-1 text-[1.05rem] leading-relaxed">“{t.texto}”</blockquote>
+                  <figcaption className="mt-3 flex items-center gap-3 text-base font-bold">
+                    {t.foto && <img src={t.foto} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 rounded-full object-cover" />}
+                    <span>
+                      {t.nome} <span className="font-normal text-noite/70">· {t.cidade}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-        <section className="mt-12 text-center">
+      {/* ===================== OFERTA ===================== */}
+      <section id="oferta" className="ceu-noite relative overflow-hidden px-4 py-12 text-white">
+        <Estrelas />
+        <div className="relative mx-auto max-w-md">
+          <div className="relative rounded-[28px] bg-white p-6 pt-9 text-center text-noite shadow-[0_30px_60px_-15px_rgba(0,0,0,.6)]">
+            {CONFIG.promocao && (
+              <span className="absolute -top-4 left-1/2 w-max -translate-x-1/2 rounded-full bg-[#E8573F] px-4 py-1.5 text-[13px] font-black uppercase tracking-wide text-white shadow-lg">
+                🔥 {CONFIG.promocao}
+              </span>
+            )}
+            <p className="text-sm font-black uppercase tracking-widest text-lilas">Noites Tranquilas · Plano de 7 Dias</p>
+
+            <ul className="mx-auto mt-4 max-w-[17rem] space-y-1.5 text-left text-[0.98rem]">
+              {["Plano de 7 Dias completo", "Tabela do sono 0–3 anos", "Ritual + método sem lágrimas", "Bónus: Diário do Sono", "Bónus: ruído branco e canções", "Acesso para sempre no telemóvel"].map(
+                (x) => (
+                  <li key={x} className="flex gap-2">
+                    <span className="font-black text-[#23794A]" aria-hidden>
+                      ✓
+                    </span>
+                    {x}
+                  </li>
+                ),
+              )}
+            </ul>
+
+            <div className="mt-6 border-t border-dashed border-noite/15 pt-5">
+              <p className="text-base text-noite/60">
+                Preço normal: <s className="font-bold">{PRECO_ANTIGO}</s>
+              </p>
+              <p className="mt-1 text-sm font-bold text-noite/70">{CONFIG.promocao ? "Hoje, na promoção:" : "Hoje:"}</p>
+              <p className="mt-1 text-[3.6rem] font-black leading-none tracking-tight text-noite">
+                {CONFIG.preco}
+                <span className="ml-1 text-2xl">{CONFIG.moeda}</span>
+              </p>
+              <span className="mt-3 inline-block rounded-full bg-[#E4F4EA] px-3 py-1 text-sm font-black text-[#23794A]">
+                Poupa {POUPA} {CONFIG.moeda} ({DESCONTO}% de desconto)
+              </span>
+              <p className="mt-3 text-sm text-noite/60">Pagamento único · sem mensalidades</p>
+            </div>
+
+            <Botao texto="SIM, QUERO O PLANO" />
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== GARANTIA ===================== */}
+      <section className="px-4 py-12">
+        <div className="mx-auto flex max-w-md flex-col items-center rounded-3xl bg-white p-6 text-center shadow-sm ring-1 ring-noite/5">
+          <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-gradient-to-b from-[#FFD978] to-[#F2B33D] leading-none shadow-lg ring-4 ring-lua/30">
+            <span className="text-3xl font-black">7</span>
+            <span className="text-[11px] font-black tracking-widest">DIAS</span>
+          </div>
+          <h2 className="mt-4 text-2xl font-black">Risco zero para si</h2>
+          <p className="mt-2 text-[1.05rem] leading-relaxed text-noite/80">
+            Siga o plano durante 7 dias. Se achar que não ajudou, mande-nos uma mensagem e <strong>devolvemos o seu dinheiro</strong>.
+            Sem perguntas.
+          </p>
+        </div>
+      </section>
+
+      {/* ===================== FAQ ===================== */}
+      <section className="px-4 pb-4">
+        <div className="mx-auto max-w-md">
+          <h2 className="text-center text-[1.6rem] font-black leading-tight">Perguntas frequentes</h2>
+          <div className="mt-6">
+            <FAQ
+              itens={[
+                ["Como recebo o guia?", "No WhatsApp, logo após confirmarmos o pagamento por M-Pesa ou e-Mola. Pode começar hoje à noite."],
+                ["Serve para a idade do meu bebé?", "Sim. É para bebés dos 0 aos 3 anos, com uma tabela do sono para cada idade."],
+                ["Vou ter de o deixar a chorar sozinho?", "Não. O método é gradual e com carinho — fica sempre perto dele."],
+                ["Preciso de imprimir?", "Não. Lê tudo no telemóvel."],
+                ["Em quanto tempo vejo diferença?", "Cada bebé é único. Muitas mamãs notam diferença em poucos dias quando seguem a rotina com constância."],
+                [
+                  "E se o bebé estiver doente?",
+                  "Este guia é sobre rotinas de sono. Se o bebé tem febre, dor, ronca muito ou tem alguma dúvida de saúde, procure o pediatra.",
+                ],
+              ]}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== FECHO ===================== */}
+      <section className="px-4 pt-10">
+        <div className="mx-auto max-w-md">
           <img
             src={IMAGENS.maeDescansada}
             alt="Mãe descansada e feliz de manhã ao lado do bebé"
             width={1080}
             height={1080}
             loading="lazy"
-            className="aspect-[4/3] w-full rounded-3xl object-cover shadow-md"
+            className="aspect-[4/3] w-full rounded-3xl object-cover shadow-lg"
           />
-          <h2 className="mt-5 text-2xl font-extrabold leading-snug">
-            Imagine daqui a 7 dias: o bebé a dormir, e a mamã a descansar 💤
+          <h2 className="mt-6 text-center text-[1.6rem] font-black leading-tight">
+            Daqui a 7 noites, pode estar a acordar <span className="text-lilas">assim.</span>
           </h2>
-          <Botao texto="SIM, QUERO COMEÇAR HOJE →" />
-        </section>
+          <div className="mt-6 grid gap-3">
+            <div className="rounded-2xl border border-noite/10 bg-white p-4">
+              <p className="text-sm font-black uppercase tracking-wide text-noite/50">Opção 1</p>
+              <p className="mt-1 text-[1.02rem] leading-snug text-noite/75">
+                Fechar esta página e continuar a ver as 3 da manhã no relógio, à espera que passe sozinho.
+              </p>
+            </div>
+            <div className="rounded-2xl border-2 border-lua bg-[#FFF6DF] p-4">
+              <p className="text-sm font-black uppercase tracking-wide text-[#A9741A]">Opção 2</p>
+              <p className="mt-1 text-[1.02rem] font-bold leading-snug">
+                Começar hoje à noite, com um plano claro — por {PRECO} e com 7 dias de garantia.
+              </p>
+            </div>
+          </div>
+          <Botao texto="QUERO COMEÇAR HOJE" />
+        </div>
+      </section>
 
-        <footer className="mt-12 border-t border-noite/10 pt-6 text-center text-sm leading-relaxed text-noite/70">
-          <p>
-            Noites Tranquilas é um guia informativo sobre rotinas de sono do bebé e não substitui o acompanhamento médico. Em
-            caso de dúvida sobre a saúde do seu bebé, consulte sempre um profissional de saúde.
-          </p>
-          <p className="mt-3">
-            Contacto:{" "}
-            <a className="inline-flex min-h-[48px] items-center font-bold text-lilas underline" href={`https://wa.me/${CONFIG.whatsapp}`}>
-              WhatsApp
-            </a>
-          </p>
-          <p className="mt-2">© {new Date().getFullYear()} Noites Tranquilas</p>
-        </footer>
-      </div>
+      <footer className="mx-auto mt-12 max-w-md border-t border-noite/10 px-4 pt-6 text-center text-sm leading-relaxed text-noite/70">
+        <p>
+          Noites Tranquilas é um guia informativo sobre rotinas de sono do bebé e não substitui o acompanhamento médico. Em caso de
+          dúvida sobre a saúde do seu bebé, consulte sempre um profissional de saúde.
+        </p>
+        <p className="mt-3">
+          Contacto:{" "}
+          <a className="inline-flex min-h-[48px] items-center font-bold text-lilas underline" href={`https://wa.me/${CONFIG.whatsapp}`}>
+            WhatsApp
+          </a>
+        </p>
+        <p className="mt-2">© {new Date().getFullYear()} Noites Tranquilas</p>
+      </footer>
 
-      {/* Barra de compra fixa (aparece após 30% de scroll) */}
+      {/* Barra de compra fixa */}
       <div
         className={`fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-noite/95 px-4 py-3 backdrop-blur transition-transform duration-300 ${
           mostrarBarra ? "translate-y-0" : "translate-y-full"
@@ -353,20 +496,16 @@ export default function Oferta() {
         aria-hidden={!mostrarBarra}
       >
         <div className="mx-auto flex max-w-md items-center gap-3">
-          <div className="text-white">
-            <p className="text-sm text-white/70 line-through">
-              {CONFIG.precoAntigo} {CONFIG.moeda}
-            </p>
-            <p className="text-xl font-extrabold text-lua">
-              {CONFIG.preco} {CONFIG.moeda}
-            </p>
+          <div className="leading-tight text-white">
+            <p className="text-xs text-white/60 line-through">{PRECO_ANTIGO}</p>
+            <p className="text-xl font-black text-lua">{PRECO}</p>
           </div>
           <button
             tabIndex={mostrarBarra ? 0 : -1}
             onClick={() => comprar(perfilNome)}
-            className="min-h-[52px] flex-1 rounded-2xl bg-lua px-4 text-base font-extrabold text-noite shadow-md active:scale-[.98]"
+            className="cta-brilho min-h-[54px] flex-1 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-4 text-base font-black text-noite active:scale-[.98]"
           >
-            Quero o meu plano →
+            QUERO O MEU PLANO →
           </button>
         </div>
       </div>
@@ -374,45 +513,9 @@ export default function Oferta() {
   );
 }
 
-function Secao({ titulo, children }: { titulo?: string; children: React.ReactNode }) {
+function Kicker({ children, claro = false }: { children: React.ReactNode; claro?: boolean }) {
   return (
-    <section className="mt-12">
-      {titulo && <h2 className="mb-5 text-center text-2xl font-extrabold leading-snug">{titulo}</h2>}
-      {children}
-    </section>
-  );
-}
-
-function Lista({ itens }: { itens: [string, string][] }) {
-  return (
-    <ul className="space-y-3">
-      {itens.map(([e, t]) => (
-        <li key={t} className="flex items-start gap-3 rounded-2xl bg-white p-4 text-lg leading-snug shadow-sm">
-          <span className="text-2xl" aria-hidden>
-            {e}
-          </span>
-          <span>{t}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Testemunhos({ lista }: { lista: typeof TESTEMUNHOS }) {
-  return (
-    <div className="space-y-3">
-      {lista.map((t, i) => (
-        <figure key={t.nome + i} className="rounded-2xl bg-white p-4 shadow-sm">
-          <blockquote className="text-lg leading-relaxed">“{t.texto}”</blockquote>
-          <figcaption className="mt-3 flex items-center gap-3 text-base font-bold">
-            {t.foto && <img src={t.foto} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 rounded-full object-cover" />}
-            <span>
-              {t.nome} <span className="font-normal text-noite/70">· {t.cidade}</span>
-            </span>
-          </figcaption>
-        </figure>
-      ))}
-    </div>
+    <p className={`text-center text-[13px] font-black uppercase tracking-[0.18em] ${claro ? "text-lua" : "text-lilas"}`}>{children}</p>
   );
 }
 
@@ -420,14 +523,14 @@ function FAQ({ itens }: { itens: [string, string][] }) {
   return (
     <div className="space-y-3">
       {itens.map(([p, r]) => (
-        <details key={p} className="group rounded-2xl bg-white shadow-sm">
-          <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-lg font-bold">
+        <details key={p} className="group rounded-2xl bg-white shadow-sm ring-1 ring-noite/5">
+          <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[1.05rem] font-extrabold">
             {p}
             <span className="text-2xl text-lilas transition group-open:rotate-45" aria-hidden>
               +
             </span>
           </summary>
-          <p className="px-4 pb-4 text-lg leading-relaxed text-noite/85">{r}</p>
+          <p className="px-4 pb-4 text-[1.02rem] leading-relaxed text-noite/80">{r}</p>
         </details>
       ))}
     </div>
