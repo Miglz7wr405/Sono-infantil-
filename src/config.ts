@@ -17,6 +17,10 @@ export const CONFIG = {
   //  - mp4:     caminho/URL do ficheiro (ex.: "/video/vsl.mp4")
   vsl: { tipo: "youtube" as "youtube" | "vimeo" | "mp4", src: "" },
 
+  // Vídeo HORIZONTAL que aparece no resultado do quiz, no lugar do texto do perfil.
+  // Deixe src vazio para mostrar só o texto curto do perfil.
+  vslResultado: { tipo: "youtube" as "youtube" | "vimeo" | "mp4", src: "" },
+
   // 0 = botão debaixo do vídeo sempre visível. Ex.: 45 = aparece aos 45 segundos.
   mostrarBotaoAposSegundos: 0,
 

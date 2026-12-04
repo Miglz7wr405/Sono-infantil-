@@ -10,8 +10,10 @@ function idVimeo(src: string) {
   return m ? m[1] : src.trim();
 }
 
-export default function VSL() {
-  const { tipo, src } = CONFIG.vsl;
+type Video = { tipo: "youtube" | "vimeo" | "mp4"; src: string };
+
+export default function VSL({ video = CONFIG.vsl }: { video?: Video }) {
+  const { tipo, src } = video;
   const [comSom, setComSom] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 

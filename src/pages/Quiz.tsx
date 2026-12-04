@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { IMAGENS } from "../config";
+import { CONFIG, IMAGENS } from "../config";
+import VSL from "../components/VSL";
 import { evento } from "../lib/track";
 import {
   IDADES,
@@ -360,7 +361,13 @@ function Resultado({ resp, onRefazer }: { resp: Respostas; onRefazer: () => void
       <h1 className="mt-4 text-center text-[1.6rem] font-extrabold leading-tight">
         O seu bebé tem o <span className="text-lilas">{P.nome}</span>
       </h1>
-      <p className="mt-3 text-center text-[1.05rem] leading-relaxed text-noite/85">{P.resumo}</p>
+      {CONFIG.vslResultado.src ? (
+        <div className="mt-4">
+          <VSL video={CONFIG.vslResultado} />
+        </div>
+      ) : (
+        <p className="mt-3 text-center text-[1.05rem] leading-relaxed text-noite/85">{P.resumo}</p>
+      )}
 
       <div className="mt-4 rounded-2xl bg-white px-4 py-3 shadow-sm">
         <div className="flex items-center justify-between text-base font-bold">
