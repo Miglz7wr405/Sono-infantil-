@@ -17,6 +17,11 @@ export const CONFIG = {
   // Escreva só o que for verdade: sem cronómetros nem "últimas vagas" falsos.
   promocao: "OFERTA DE DEZEMBRO",
 
+  // Quando a promoção acaba de verdade (hora de Moçambique, +02:00).
+  // Mostra uma contagem decrescente real nos botões. Depois desta data a contagem desaparece
+  // (lembre-se de subir o preço nessa altura). Deixe vazio ("") para não mostrar contagem.
+  promocaoTermina: "2026-12-31T23:59:59+02:00",
+
   // Vídeo de vendas (VSL). Deixe src vazio para mostrar "Vídeo em breve".
   //  - youtube: cole o ID ou o link (ex.: "https://youtu.be/abc123")
   //  - vimeo:   cole o ID ou o link (ex.: "https://vimeo.com/123456")

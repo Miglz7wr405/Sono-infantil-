@@ -19,6 +19,46 @@ const PRECO_ANTIGO = `${CONFIG.precoAntigo} ${CONFIG.moeda}`;
 const POUPA = CONFIG.precoAntigo - CONFIG.preco;
 const DESCONTO = Math.round((POUPA / CONFIG.precoAntigo) * 100);
 
+function faltam(ate: string) {
+  const ms = new Date(ate).getTime() - Date.now();
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
+}
+
+/** Contagem decrescente REAL até ao fim da promoção (CONFIG.promocaoTermina). */
+function Contagem() {
+  const [ms, setMs] = useState(() => (CONFIG.promocaoTermina ? faltam(CONFIG.promocaoTermina) : 0));
+  useEffect(() => {
+    if (!CONFIG.promocaoTermina) return;
+    const id = window.setInterval(() => setMs(faltam(CONFIG.promocaoTermina)), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  if (ms <= 0) return null;
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400);
+  const dois = (n: number) => String(n).padStart(2, "0");
+  const blocos: [string, string][] = [
+    [String(d), d === 1 ? "dia" : "dias"],
+    [dois(Math.floor((s % 86400) / 3600)), "horas"],
+    [dois(Math.floor((s % 3600) / 60)), "min"],
+    [dois(s % 60), "seg"],
+  ];
+  return (
+    <span className="relative mt-3 block">
+      <span className="block text-center text-[12px] font-black uppercase tracking-[.14em] text-[#FF5A6E]">
+        ⏰ Este preço acaba em
+      </span>
+      <span className="mt-1.5 flex justify-center gap-1.5">
+        {blocos.map(([n, l]) => (
+          <span key={l} className="flex w-[58px] flex-col items-center rounded-lg bg-white/[.07] py-1 ring-1 ring-white/10">
+            <span className="text-[1.35rem] font-black tabular-nums leading-none text-white">{n}</span>
+            <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-white/50">{l}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 export default function Oferta() {
   const [{ perfil, idade }] = useState(lerContexto);
   const perfilNome = perfil ? PERFIS[perfil].nome : undefined;
@@ -45,13 +85,13 @@ export default function Oferta() {
     };
   }, []);
 
-  const Botao = ({ texto = "QUERO O MEU PLANO" }: { texto?: string }) => (
+  const Botao = ({ texto = "QUERO O MEU BEBÉ A DORMIR" }: { texto?: string }) => (
     <div className="mt-9">
       {/* CTA estilo Black Friday: cartão preto com moldura dourada + botão dourado */}
       <button
         onClick={() => comprar(perfilNome)}
         aria-label={`${texto} — ${PRECO}`}
-        className="cta-bf relative block w-full rounded-[22px] p-[2px] text-left transition active:scale-[.98]"
+        className="cta-bf cta-abanar relative block w-full rounded-[22px] p-[2px] text-left transition active:scale-[.98]"
       >
         {/* selo do desconto */}
         <span className="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E0263C] px-4 py-1 text-[12px] font-black uppercase tracking-[.12em] text-white shadow-[0_6px_18px_-4px_rgba(224,38,60,.8)] ring-2 ring-black">
@@ -71,15 +111,20 @@ export default function Oferta() {
           <span className="relative mt-1 block text-center text-[13px] font-extrabold uppercase tracking-wider text-[#FFD978]">
             Poupa {POUPA} {CONFIG.moeda} · pagamento único
           </span>
+          <Contagem />
 
           {/* botão */}
           <span className="cta-brilho relative mt-3.5 flex min-h-[62px] items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFE08A] via-[#F5C451] to-[#E2A22E] px-4 text-black shadow-[inset_0_-3px_0_rgba(0,0,0,.18),inset_0_2px_0_rgba(255,255,255,.6)]">
-            <span className="whitespace-nowrap text-[1.15rem] font-black uppercase tracking-wide">{texto}</span>
-            <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 fill-none stroke-black stroke-[3]" aria-hidden>
+            <span className="text-center text-[1.12rem] font-black uppercase leading-tight tracking-wide">{texto}</span>
+            <svg viewBox="0 0 24 24" className="cta-seta h-6 w-6 shrink-0 fill-none stroke-black stroke-[3]" aria-hidden>
               <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <span className="relative mt-2.5 block text-center text-[13px] font-bold text-white/70">
+          <span className="relative mt-2.5 flex items-center justify-center gap-1.5 text-center text-[13.5px] font-extrabold text-white">
+            <span className="cta-mao text-lg" aria-hidden>👆</span>
+            Toque e receba já no WhatsApp
+          </span>
+          <span className="relative mt-0.5 block text-center text-[12px] font-bold text-white/55">
             Pague com M-Pesa ou e-Mola
           </span>
         </span>
@@ -423,7 +468,7 @@ export default function Oferta() {
               <p className="mt-3 text-sm text-noite/60">Pagamento único · sem mensalidades</p>
             </div>
 
-            <Botao texto="SIM, QUERO O PLANO" />
+            <Botao texto="SIM! QUERO NOITES TRANQUILAS" />
           </div>
         </div>
       </section>
@@ -493,7 +538,7 @@ export default function Oferta() {
               </p>
             </div>
           </div>
-          <Botao texto="QUERO COMEÇAR HOJE" />
+          <Botao texto="QUERO COMEÇAR HOJE À NOITE" />
         </div>
       </section>
 
@@ -528,7 +573,7 @@ export default function Oferta() {
             onClick={() => comprar(perfilNome)}
             className="cta-brilho min-h-[54px] flex-1 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-4 text-base font-black text-noite active:scale-[.98]"
           >
-            QUERO O MEU PLANO →
+            SIM, QUERO JÁ! <span className="cta-seta inline-block">→</span>
           </button>
         </div>
       </div>

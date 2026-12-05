@@ -22,4 +22,11 @@ img { max-width: 100%; height: auto; }
 .cta-bf { background: linear-gradient(120deg, #F2B33D, #FFF1BF, #C98F1F, #FFE08A, #F2B33D); background-size: 300% 300%; animation: moldura 4s linear infinite, pulsar-bf 2.2s ease-in-out infinite; }
 @keyframes moldura { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
 @keyframes pulsar-bf { 0%,100% { box-shadow: 0 14px 40px -10px rgba(245,196,81,.7), 0 0 0 0 rgba(245,196,81,.5); } 50% { box-shadow: 0 14px 40px -10px rgba(245,196,81,.7), 0 0 0 12px rgba(245,196,81,0); } }
-@media (prefers-reduced-motion: reduce) { .cta-bf, .anim-estrela, .anim-lua, .anim-entrar, .cta-pulsar, .cta-brilho::after { animation: none; } }
+/* urgência: abanão a cada 4s, seta a empurrar, mão a apontar */
+.cta-abanar { animation: moldura 4s linear infinite, pulsar-bf 2.2s ease-in-out infinite, abanar 4s ease-in-out infinite; }
+@keyframes abanar { 0%,78%,100% { transform: none; } 80% { transform: rotate(-2deg) scale(1.03); } 83% { transform: rotate(2deg) scale(1.03); } 86% { transform: rotate(-1.5deg) scale(1.03); } 89% { transform: rotate(1.5deg) scale(1.02); } 92% { transform: none; } }
+.cta-seta { animation: seta 1s ease-in-out infinite; }
+@keyframes seta { 0%,100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+.cta-mao { display: inline-block; animation: mao .9s ease-in-out infinite; }
+@keyframes mao { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .cta-abanar, .cta-seta, .cta-mao, .cta-bf, .anim-estrela, .anim-lua, .anim-entrar, .cta-pulsar, .cta-brilho::after { animation: none; } }
