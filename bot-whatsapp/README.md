@@ -95,6 +95,7 @@ npm run 24h          # liga em segundo plano, 24h, religa sozinho
 npm run logs         # ver o terminal do bot
 npm run parar        # parar
 ```
+- **No PC com Windows** (sem comandos): dá 2 cliques em **`iniciar-24h.bat`** (impede o PC de dormir e religa o bot se ele parar) e 1 vez em **`ligar-com-o-windows.bat`** (o bot liga sozinho quando o PC ligar). Não feches a janela preta; podes minimizá-la.
 - Painel de hospedagem (Discloud, Pterodactyl, Render…): comando de arranque `node index.js` e ativa o "reiniciar automático". Se o painel pedir porta, o bot abre a `PORT` sozinho.
 - ⚠️ Liga o bot **só num sítio**. Se estiver ligado no PC e no servidor ao mesmo tempo, os dois derrubam-se um ao outro.
 
