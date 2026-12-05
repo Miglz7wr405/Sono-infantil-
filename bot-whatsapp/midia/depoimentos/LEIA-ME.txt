@@ -1,0 +1,12 @@
+Coloque aqui os vídeos, fotos ou áudios de DEPOIMENTOS REAIS de clientes
+(com autorização delas). O bot envia-os sozinho quando:
+ - a cliente pede depoimentos/vídeos/provas;
+ - pergunta se funciona;
+ - fica calada (mensagem de recuperação nº 2).
+
+O nome do ficheiro vira a legenda. Exemplos:
+  01-Ana de Maputo - o bebé já dorme no berço.mp4
+  02-Joana da Beira.jpg
+
+Formatos: .mp4 .mov .jpg .png .webp .ogg .opus .mp3 .m4a
+Vídeos: até ~15 MB cada (o WhatsApp recusa ficheiros muito grandes).

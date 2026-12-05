@@ -102,38 +102,75 @@ async function avisarDono(texto) {
   await enviar(DONO_JID, { text: texto }, { digitar: false });
 }
 
-// Envia depoimentos REAIS guardados com .addprova
-async function enviarProvas(jid, quantas) {
-  const lista = db.provas();
-  if (!lista.length) {
-    if (quantas >= 3) {
-      await enviarVarias(jid, [
-        [
-          `💛 Estamos a reunir os depoimentos das mamãs que já estão a seguir o plano — em breve partilho aqui.`,
-          ``,
-          `Entretanto, a mamã está protegida: tem *${C.produto.garantiaDias} dias de garantia*. Se seguir o plano e achar que não ajudou, devolvemos o seu dinheiro. 🛡️`,
-          ``,
-          `Quer começar hoje? Responda *QUERO* 🌙`,
-        ].join("\n"),
-      ]);
+// ---------------------------------------------------------------- vídeo e depoimentos
+const cacheMidia = new Map();
+function lerMidia(f) {
+  if (!cacheMidia.has(f)) cacheMidia.set(f, fs.readFileSync(f));
+  return cacheMidia.get(f);
+}
+
+async function enviarVideoApresentacao(jid) {
+  const f = path.resolve(__dirname, C.videoApresentacao || "");
+  if (!C.videoApresentacao || !fs.existsSync(f)) return false;
+  await enviar(jid, { video: lerMidia(f), mimetype: "video/mp4", caption: "🌙 Noites Tranquilas — o plano em 50 segundos" }, { digitar: false });
+  return true;
+}
+
+// Depoimentos REAIS: ficheiros na pasta config.pastaDepoimentos + os guardados com .addprova
+function listarDepoimentos() {
+  const lista = [];
+  const pasta = path.resolve(__dirname, C.pastaDepoimentos || "");
+  if (C.pastaDepoimentos && fs.existsSync(pasta)) {
+    for (const nome of fs.readdirSync(pasta).sort()) {
+      const ext = path.extname(nome).toLowerCase();
+      const tipo = [".mp4", ".mov", ".3gp"].includes(ext) ? "video" : [".jpg", ".jpeg", ".png", ".webp"].includes(ext) ? "imagem" : [".ogg", ".opus", ".mp3", ".m4a"].includes(ext) ? "audio" : null;
+      if (tipo) lista.push({ tipo, caminho: path.join(pasta, nome), legenda: path.basename(nome, ext).replace(/[-_]+/g, " ").replace(/^\d+\s*/, "") });
     }
-    return;
   }
-  const escolhidas = [...lista].sort(() => Math.random() - 0.5).slice(0, quantas);
-  if (quantas >= 3) await enviar(jid, { text: `📲 Veja o que dizem algumas mamãs que já seguem o plano: 👇` });
-  for (const p of escolhidas) {
-    const f = path.join(db.DIR, "provas", p.ficheiro || "");
-    if (p.ficheiro && fs.existsSync(f)) {
-      const buf = fs.readFileSync(f);
-      if (p.tipo === "imagem") await enviar(jid, { image: buf, caption: p.legenda || "" });
-      else if (p.tipo === "video") await enviar(jid, { video: buf, caption: p.legenda || "" });
-      else if (p.tipo === "audio") await enviar(jid, { audio: buf, mimetype: "audio/ogg; codecs=opus", ptt: true });
-    } else if (p.texto) {
-      await enviar(jid, { text: `💬 “${p.texto}”` });
+  for (const p of db.provas()) {
+    lista.push({ tipo: p.tipo, caminho: p.ficheiro ? path.join(db.DIR, "provas", p.ficheiro) : null, legenda: p.legenda, texto: p.texto });
+  }
+  return lista;
+}
+
+async function enviarDepoimentos(jid, quantos) {
+  const c = db.cliente(jid);
+  const todos = listarDepoimentos();
+  if (!todos.length) return 0;
+  // não repetir o mesmo depoimento à mesma cliente
+  const vistos = new Set(c.depoimentosVistos || []);
+  let escolha = todos.filter((d) => !vistos.has(d.caminho || d.texto));
+  if (!escolha.length) escolha = todos;
+  escolha = escolha.sort(() => Math.random() - 0.5).slice(0, quantos);
+  for (const d of escolha) {
+    if (d.caminho && fs.existsSync(d.caminho)) {
+      const buf = lerMidia(d.caminho);
+      const legenda = d.legenda ? `💬 ${d.legenda}` : "";
+      if (d.tipo === "video") await enviar(jid, { video: buf, mimetype: "video/mp4", caption: legenda }, { digitar: false });
+      else if (d.tipo === "imagem") await enviar(jid, { image: buf, caption: legenda }, { digitar: false });
+      else if (d.tipo === "audio") await enviar(jid, { audio: buf, mimetype: "audio/ogg; codecs=opus", ptt: true }, { digitar: false });
+    } else if (d.texto) {
+      await enviar(jid, { text: `💬 “${d.texto}”` });
     }
-    await esperar(aleatorio(600, 1400));
+    vistos.add(d.caminho || d.texto);
+    await esperar(aleatorio(800, 1600));
   }
-  if (quantas >= 3) await enviarVarias(jid, [`A próxima pode ser a mamã. 💛 Responda *QUERO* para começar hoje à noite. 🌙`]);
+  db.atualizarCliente(jid, { depoimentosVistos: [...vistos] });
+  return escolha.length;
+}
+
+// Executa uma resposta completa: textos → vídeo/depoimentos → textos finais
+async function executar(jid, res) {
+  await enviarVarias(jid, res.msgs || []);
+  let enviouMidia = false;
+  if (res.depoimentos) enviouMidia = (await enviarDepoimentos(jid, res.depoimentos)) > 0;
+  if (res.video === true || (res.video === "seNaoHouverDepoimentos" && !enviouMidia)) {
+    enviouMidia = (await enviarVideoApresentacao(jid)) || enviouMidia;
+  }
+  if (res.depoimentos && !enviouMidia && res.origem === "depoimentos") {
+    await enviarVarias(jid, [`Ainda estamos a juntar os vídeos das mamãs 🙏\nMas a mamã está protegida: *${C.produto.garantiaDias} dias de garantia* 🛡️`]);
+  }
+  await enviarVarias(jid, res.depois || []);
 }
 
 // ---------------------------------------------------------------- entrega
@@ -181,6 +218,7 @@ const AJUDA = () =>
     `▸ ${C.prefixo}testar texto — vê o que o bot responderia`,
     ``,
     `📲 *DEPOIMENTOS (só reais, com autorização)*`,
+    `▸ Copia vídeos/fotos para a pasta midia/depoimentos (mais fácil)`,
     `▸ Responde a uma foto/vídeo/áudio com ${C.prefixo}addprova legenda`,
     `▸ ${C.prefixo}addprova texto do depoimento — guarda só texto`,
     `▸ ${C.prefixo}provas — lista · ${C.prefixo}delprova 2 — apaga`,
@@ -236,8 +274,9 @@ async function comandoDono(m, texto, jidConversa) {
     }
     case "testar": {
       if (!arg) return r(`Usa: ${C.prefixo}testar quanto custa?`);
-      const res = await cerebro.responder("teste@s.whatsapp.net", arg);
-      return r(`🧪 *Origem:* ${res.origem}\n\n` + res.msgs.join("\n\n— — —\n\n"));
+      const res = await cerebro.responder({ jid: "teste", estado: "novo", historico: [] }, arg);
+      const extra = [res.video && "🎬 + vídeo", res.depoimentos && `📲 + ${res.depoimentos} depoimento(s)`].filter(Boolean).join("  ");
+      return r(`🧪 *Origem:* ${res.origem} ${extra}\n\n` + [...res.msgs, ...(res.depois || [])].join("\n\n— — —\n\n"));
     }
 
     case "addprova": {
@@ -343,35 +382,33 @@ function agendarResposta(jid, texto) {
     buffers.delete(jid);
     const junto = b.textos.join("\n");
     naFila(jid, () => atenderTexto(jid, junto));
-  }, 2500);
+  }, C.juntarMensagensMs || 2500);
   buffers.set(jid, b);
 }
 
 async function atenderTexto(jid, texto) {
   const c = db.cliente(jid);
-  const res = await cerebro.responder(jid, texto);
+  const res = await cerebro.responder(c, texto);
 
   // Cliente que já comprou: não voltar a vender
-  if (c.estado === "cliente" && ["preco", "comprar", "caro", "saudacao"].includes(res.origem)) {
-    await enviarVarias(jid, [`Olá de novo, mamã! 💛 Como está a correr o plano? Conte-me como foram as últimas noites 🌙 — se tiver alguma dúvida, estou aqui.`]);
+  if (c.estado === "cliente" && ["preco", "comprar", "caro", "saudacao", "pensar"].includes(res.origem)) {
+    await enviarVarias(jid, [`Olá de novo, mamã! 💛\nComo estão a correr as noites com o plano? 🌙`]);
     return;
   }
 
-  await enviarVarias(jid, res.msgs);
-  if (res.enviarProvas) await enviarProvas(jid, res.enviarProvas);
+  await executar(jid, res);
 
-  const novo = {};
-  if (res.estado && !(c.estado === "cliente" || (c.estado === "comprovativo" && res.estado === "interessado") || (c.estado === "aguardando_pagamento" && res.estado === "interessado"))) {
-    novo.estado = res.estado;
-  }
+  const novo = { aguarda: res.aguarda || null };
+  const fase = { novo: 0, parou: 0, interessado: 1, aguardando_pagamento: 2, comprovativo: 3, cliente: 4 };
   if (res.estado === "parou") novo.estado = "parou";
+  else if (res.estado && (fase[res.estado] ?? 0) > (fase[c.estado] ?? 0)) novo.estado = res.estado;
   db.atualizarCliente(jid, novo);
 
   if (res.avisarDono) {
     await avisarDono(
-      res.origem === "humano"
-        ? `🙋‍♀️ *Cliente quer falar com uma pessoa*\n📱 wa.me/${c.numero}\n💬 "${texto.slice(0, 200)}"\n\nO bot vai pausar-se quando lhe responderes.`
-        : `🧾 *Cliente diz que pagou*\n📱 wa.me/${c.numero}\n💬 "${texto.slice(0, 200)}"\n\nConfirma no M-Pesa/e-Mola e responde:\n${C.prefixo}entregar ${c.numero}`
+      res.origem === "comprovativo"
+        ? `🧾 *Cliente diz que pagou*\n📱 wa.me/${c.numero}\n💬 "${texto.slice(0, 200)}"\n\nConfirma no M-Pesa/e-Mola e responde:\n${C.prefixo}entregar ${c.numero}`
+        : `🙋‍♀️ *Cliente precisa de ti*\n📱 wa.me/${c.numero}\n💬 "${texto.slice(0, 200)}"\n\nQuando lhe responderes, o bot cala-se nessa conversa.`
     );
   }
 }
@@ -384,12 +421,9 @@ async function atenderMidia(m, jid, tipo) {
     if (c.estado === "cliente") return enviarVarias(jid, [`Recebido, mamã! 💛 Se tiver alguma dúvida sobre o plano, escreva-me aqui.`]);
     await enviarVarias(jid, [
       [
-        `📸 *Comprovativo recebido!* Obrigada, mamã 🙏💛`,
-        ``,
-        `⏳ Estamos a confirmar o pagamento — é rapidinho.`,
-        `📩 O seu guia chega *aqui mesmo* logo a seguir.`,
-        ``,
-        `Enquanto espera: hoje à noite já pode começar o *Dia 1* 🌙`,
+        `📸 *Comprovativo recebido!* 🙏💛`,
+        `⏳ A confirmar o pagamento…`,
+        `📩 O guia chega *aqui* em instantes.`,
       ].join("\n"),
     ]);
     if (C.dono && !C.dono.includes("X")) {
@@ -399,7 +433,7 @@ async function atenderMidia(m, jid, tipo) {
     return;
   }
   if (tipo === "audio") {
-    return enviarVarias(jid, [`🎧 Mamã, por aqui ainda não consigo ouvir áudios. 🙏 Pode escrever a sua dúvida? Ou escolha uma opção:`, menuCliente()]);
+    return enviarVarias(jid, [`🎧 Mamã, por aqui não consigo ouvir áudios 🙏\nPode escrever a sua dúvida?`, menuCliente()]);
   }
   if (tipo === "video") {
     return enviarVarias(jid, [`Recebido! 💛 Se tiver alguma dúvida, escreva-me aqui.`]);
@@ -458,7 +492,7 @@ function horaMaputo() {
 async function cicloSeguimento() {
   if (!sock || !db.ajustes().seguimentoLigado || !db.ajustes().botLigado) return;
   const h = horaMaputo();
-  if (h < 8 || h >= 21) return; // não incomodar à noite
+  if (h < C.horarioSeguimento.de || h >= C.horarioSeguimento.ate) return; // não incomodar à noite
   const agora = Date.now();
   for (const c of db.todosClientes()) {
     if (!["interessado", "aguardando_pagamento"].includes(c.estado)) continue;
@@ -469,10 +503,9 @@ async function cicloSeguimento() {
     if (!c.ultimaCliente || c.ultimaBot < c.ultimaCliente) continue; // ainda à espera de resposta do bot
     if (agora - c.ultimaCliente < C.seguimentoMinutos[i] * 60000) continue;
     db.atualizarCliente(c.jid, { seguimentos: i + 1 });
-    naFila(c.jid, async () => {
-      await enviarVarias(c.jid, SEGUIMENTOS[i]());
-      if (i === 1) await enviarProvas(c.jid, 1);
-    });
+    const seg = SEGUIMENTOS[i];
+    naFila(c.jid, () => executar(c.jid, { msgs: seg.msgs(), video: seg.video, depoimentos: seg.depoimentos, depois: seg.depois ? seg.depois() : [] }));
+    db.atualizarCliente(c.jid, { aguarda: i === 2 ? null : "quero" });
     await esperar(aleatorio(3000, 8000)); // espaça os envios
   }
 }
@@ -548,5 +581,6 @@ process.on("uncaughtException", (e) => {
 });
 
 console.log("🌙 A iniciar o Bot Noites Tranquilas…");
-if (!process.env.GROQ_API_KEY) console.log("ℹ️  Sem GROQ_API_KEY: o bot usa só as respostas prontas e as que lhe ensinares.");
+const ia = require("./lib/ia");
+console.log(ia.configurada() ? `🧠 IA ativa: ${C.ia.provedor} (${ia.modelo()})` : "ℹ️  IA desligada (sem chave em config.js › ia.chave): o bot usa as respostas prontas e as ensinadas.");
 ligar().catch((e) => console.log("💥", e?.message || e));

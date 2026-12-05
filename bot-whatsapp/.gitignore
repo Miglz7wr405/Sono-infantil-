@@ -5,3 +5,6 @@ database/provas/*
 !database/provas/.gitkeep
 .env
 entregavel/*.pdf
+midia/*.mp4
+midia/depoimentos/*
+!midia/depoimentos/LEIA-ME.txt

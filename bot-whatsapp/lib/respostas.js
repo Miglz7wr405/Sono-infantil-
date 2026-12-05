@@ -1,329 +1,274 @@
 // =====================================================================
-//  RESPOSTAS PRONTAS (o "conhecimento" base do bot)
-//  Cada intenção tem palavras-chave e uma lista de mensagens que o bot
-//  envia em sequência (com "a escrever…" entre elas).
-//  Para respostas novas sem mexer no código, usa o comando .ensinar
+//  RESPOSTAS PRONTAS — curtas, uma ideia por mensagem (estilo X1)
+//  Estrutura AIDA: Atenção → Interesse → Desejo → Ação.
+//  Cada intenção devolve "bolhas" curtas que o bot envia em sequência.
+//
+//  Ações especiais que o bot executa a seguir ao texto:
+//    video: true        → envia o vídeo de apresentação
+//    depoimentos: N     → envia N depoimentos reais da pasta
+//    aguarda: "x"       → fica à espera de uma resposta específica (ex.: SIM)
+//    estado: "x"        → fase da cliente (interessado, aguardando_pagamento…)
+//    avisarDono: true   → manda-te um aviso
 // =====================================================================
 
 const C = require("../config");
 const P = C.produto;
-const preco = `${P.preco} ${P.moeda}`;
-const antigo = `${P.precoAntigo} ${P.moeda}`;
-const poupa = `${P.precoAntigo - P.preco} ${P.moeda}`;
+const MT = (v) => `${v} ${P.moeda}`;
+const preco = MT(P.preco);
+const antigo = MT(P.precoAntigo);
 const promo = P.promocao ? `🎁 *${P.promocao.toUpperCase()}*` : "🎁 *PREÇO ESPECIAL*";
+const porDia = Math.ceil(P.preco / 30);
+const prova = () => (C.provaSocial ? `\n💬 ${C.provaSocial}` : "");
 
-const pagamento = () =>
+const blocoPagamento = () =>
   [
-    `💳 *COMO PAGAR — é rápido (2 minutos)*`,
+    `💳 *Pague ${preco}:*`,
     ``,
     `📲 *M-Pesa:* ${C.pagamento.mpesa.numero}`,
-    `   Nome: ${C.pagamento.mpesa.nome}`,
+    `👤 ${C.pagamento.mpesa.nome}`,
     ``,
     `📲 *e-Mola:* ${C.pagamento.emola.numero}`,
-    `   Nome: ${C.pagamento.emola.nome}`,
+    `👤 ${C.pagamento.emola.nome}`,
     ``,
-    `💰 Valor: *${preco}*`,
-    ``,
-    `✅ Depois de pagar, *envie aqui a foto ou print do comprovativo*.`,
-    `📩 Recebe o guia logo a seguir, aqui mesmo no WhatsApp — e pode começar *hoje à noite*. 🌙`,
+    `📸 Depois envie o *print do comprovativo* aqui.`,
   ].join("\n");
 
-const oferta = () =>
-  [
-    `${promo}`,
-    ``,
-    `📘 *${P.nome}*`,
-    ``,
-    `❌ ~De ${antigo}~`,
-    `✅ *Por apenas ${preco}*  (poupa ${poupa})`,
-    ``,
-    `💛 Pagamento único · é seu para sempre`,
-    `🛡️ Garantia de ${P.garantiaDias} dias`,
-  ].join("\n");
+const precoCurto = () => `${promo}\n~${antigo}~ ➜ *${preco}* 🔥`;
 
 const INTENCOES = [
+  // ---------------------------------------------------------------- ATENÇÃO
   {
     id: "saudacao",
-    chaves: ["ola", "oi", "bom dia", "boa tarde", "boa noite", "boas", "hello", "ola tudo bem", "tudo bem", "saudacoes", "alo"],
     curta: true,
-    msgs: () => [
-      `Olá, mamã! 👋💛 Seja muito bem-vinda ao *Noites Tranquilas* 🌙`,
-      [
-        `Sei bem como é… 😔 o bebé acorda *3, 4, 5 vezes* por noite, só adormece ao colo ou a mamar, e a mamã já nem se lembra da última noite que dormiu de seguida.`,
-        ``,
-        `Foi exatamente para isso que criámos o *Plano de 7 Dias* — para ajudar o seu bebé a dormir melhor, *com carinho e sem o deixar a chorar sozinho*. 🤍`,
-      ].join("\n"),
-      menuCliente(),
+    chaves: ["ola", "oi", "oii", "bom dia", "boa tarde", "boa noite", "boas", "hello", "tudo bem", "alo", "ola tudo bem", "quero saber", "quero saber mais", "vi o anuncio", "vim do anuncio", "info", "informacao", "informacoes", "mais informacoes"],
+    msgs: (c) => [
+      `Olá${c?.nome ? ", " + primeiroNome(c.nome) : ", mamã"}! 👋💛\nBem-vinda ao *Noites Tranquilas* 🌙`,
+      `Diga-me uma coisa:\no seu bebé acorda *quantas vezes* por noite? 😴\n\n1️⃣ 1 a 2 vezes\n2️⃣ 3 a 4 vezes\n3️⃣ 5 ou mais 😩`,
     ],
+    aguarda: "acordares",
+  },
+
+  // ---------------------------------------------------------------- INTERESSE / DESEJO
+  {
+    id: "conteudo",
+    chaves: ["o que tem", "o que vem", "o que recebo", "conteudo", "como funciona", "o que inclui", "o que traz", "explica", "detalhes", "ebook", "e book", "guia", "plano", "metodo", "ver como funciona", "como e"],
+    msgs: () => [
+      `📘 *No guia a mamã recebe:*\n\n✅ Plano de 7 Dias — noite a noite\n✅ Tabela do sono (0 a 3 anos)\n✅ Ritual de 5 passos para adormecer\n✅ Como tirar o colo/mamar para dormir\n✅ O que fazer às 3 da manhã\n🎁 Bónus: Diário do Sono + canções`,
+      `Veja em 50 segundos 👇`,
+    ],
+    video: true,
+    depois: () => [`${precoCurto()}\n\nQuer começar *hoje à noite*? Responda *QUERO* 👇`],
+    estado: "interessado",
+    aguarda: "quero",
   },
   {
     id: "preco",
-    chaves: ["preco", "quanto custa", "quanto e", "quanto fica", "valor", "custa quanto", "qual o preco", "quanto sai", "custo", "mt"],
+    chaves: ["preco", "quanto custa", "quanto e", "quanto fica", "valor", "custa quanto", "qual o preco", "quanto sai", "custo", "quanto"],
     msgs: () => [
-      oferta(),
-      [
-        `👉 Pense assim: é menos do que *1 noite bem dormida* vale para si. 😴`,
-        ``,
-        `Quer que lhe envie já os dados para pagar por *M-Pesa ou e-Mola*? Responda *SIM* 💛`,
-      ].join("\n"),
+      `${precoCurto()}\n\n✅ Pagamento único\n♾️ O guia é seu para sempre\n🛡️ Garantia de ${P.garantiaDias} dias`,
+      `Envio já os dados para pagar? Responda *SIM* 💛`,
     ],
     estado: "interessado",
-  },
-  {
-    id: "comprar",
-    chaves: ["quero comprar", "quero", "sim", "comprar", "como pago", "como pagar", "pagar", "pagamento", "mpesa", "m pesa", "emola", "e mola", "numero para pagar", "conta", "aceito", "bora", "vamos", "manda", "envia os dados", "quero o plano", "quero o guia", "quero o ebook"],
-    msgs: () => [
-      `Que bom, mamã! 🥳 Excelente decisão — *hoje à noite* já começa a mudar a rotina do seu bebé. 🌙`,
-      pagamento(),
-    ],
-    estado: "aguardando_pagamento",
-  },
-  {
-    id: "comprovativo",
-    chaves: ["paguei", "ja paguei", "pago", "transferi", "enviei", "fiz o pagamento", "comprovativo", "ja enviei", "ja transferi", "esta pago"],
-    msgs: () => [
-      [
-        `Recebido! 🙏💛 Obrigada pela confiança, mamã.`,
-        ``,
-        `⏳ Estamos a confirmar o seu pagamento — é rapidinho.`,
-        `📩 Assim que confirmar, o guia chega *aqui mesmo* nesta conversa.`,
-        ``,
-        `Se ainda não enviou, mande a *foto/print do comprovativo* aqui. 📸`,
-      ].join("\n"),
-    ],
-    estado: "comprovativo",
-    avisarDono: true,
-  },
-  {
-    id: "conteudo",
-    chaves: ["o que tem", "o que vem", "o que recebo", "conteudo", "como funciona", "o que e", "o que inclui", "o que traz", "explica", "detalhes", "mais informacao", "info", "informacoes", "ebook", "e book", "guia", "plano"],
-    msgs: () => [
-      [
-        `📘 *O QUE RECEBE NO NOITES TRANQUILAS*`,
-        ``,
-        `🗓️ *Plano de 7 Dias* — o que fazer em cada noite, passo a passo`,
-        `📊 *Tabela do sono por idade (0–3 anos)* — sestas e hora de deitar certas`,
-        `🌙 *Ritual da hora de dormir em 5 passos*`,
-        `🤱 *Como tirar o colo (ou o mamar) para adormecer* — aos poucos, com carinho`,
-        `⚠️ *Os 7 erros que fazem o bebé acordar mais*`,
-        `⏰ *O que fazer quando ele acorda às 3 da manhã*`,
-        `🛏️ *Sono seguro* — o essencial`,
-        ``,
-        `🎁 *BÓNUS:* Diário do Sono (7 dias) + Ruído branco e canções de embalar`,
-      ].join("\n"),
-      [
-        `📱 Lê tudo no telemóvel, em linguagem simples, de mãe para mãe.`,
-        ``,
-        oferta(),
-        ``,
-        `Quer garantir o seu agora? Responda *QUERO* 💛`,
-      ].join("\n"),
-    ],
-    estado: "interessado",
+    aguarda: "pagar",
   },
   {
     id: "entrega",
-    chaves: ["como recebo", "como vou receber", "recebo como", "entrega", "envia como", "onde recebo", "pdf", "fisico", "livro fisico", "imprimir", "impresso"],
+    chaves: ["como recebo", "como vou receber", "recebo como", "entrega", "envia como", "onde recebo", "pdf", "fisico", "livro fisico", "imprimir", "impresso", "tenho que imprimir"],
     msgs: () => [
-      [
-        `📩 *Recebe tudo aqui no WhatsApp*, logo depois de confirmarmos o pagamento.`,
-        ``,
-        `📱 É um guia digital (PDF) — lê no telemóvel, *não precisa de imprimir*.`,
-        `♾️ Fica seu para sempre.`,
-        ``,
-        `Pode começar *hoje à noite*. 🌙 Quer os dados para pagar? Responda *SIM*.`,
-      ].join("\n"),
+      `📩 Recebe *aqui no WhatsApp*, logo após o pagamento.\n📱 É digital (PDF): lê no telemóvel, *sem imprimir*.`,
+      `Pode começar *hoje à noite* 🌙\nEnvio os dados? Responda *SIM*`,
     ],
     estado: "interessado",
+    aguarda: "pagar",
   },
   {
     id: "idade",
-    chaves: ["idade", "meses", "mes", "anos", "ano", "recem nascido", "recem-nascido", "bebe de", "serve para", "meu bebe tem", "minha bebe tem", "o meu filho tem", "a minha filha tem"],
+    chaves: ["idade", "meses", "mes", "anos", "ano", "recem nascido", "serve para", "meu bebe tem", "minha bebe tem", "o meu filho tem", "a minha filha tem", "gemeos", "gemeas"],
     msgs: () => [
-      [
-        `👶 *Serve para bebés dos 0 aos 3 anos.*`,
-        ``,
-        `O guia tem uma *tabela do sono para cada idade* (0–3m, 3–6m, 6–9m, 9–12m, 1–2 anos e 2–3 anos), com o número de sestas e a hora certa de deitar.`,
-        ``,
-        `💡 Nos bebés até 6 meses, as mamadas da noite ainda são normais — o plano respeita isso.`,
-        ``,
-        `Qual é a idade do seu bebé? 💛`,
-      ].join("\n"),
+      `👶 Serve para bebés dos *0 aos 3 anos*.\n📊 Tem a tabela de sono certa para cada idade: sestas e hora de deitar.`,
+      `Quer começar com o seu hoje? Responda *QUERO* 💛`,
     ],
     estado: "interessado",
+    aguarda: "quero",
   },
   {
     id: "chorar",
-    chaves: ["chorar", "choro", "deixar chorar", "sozinho", "chora muito", "metodo", "cry", "nao quero que chore"],
+    chaves: ["chorar", "choro", "deixar chorar", "chora muito", "nao quero que chore", "sem chorar"],
     msgs: () => [
-      [
-        `🤍 *Não, não vai deixar o seu bebé a chorar sozinho.*`,
-        ``,
-        `O método é *gradual e com carinho*: a mamã fica sempre perto dele, troca aos poucos o embalar pela sua presença (mão no peito, "shh", canção baixinha).`,
-        ``,
-        `Ele aprende a adormecer *sentindo-se seguro*. 💛`,
-      ].join("\n"),
+      `🤍 *Não!* Nada de o deixar a chorar sozinho.\nO método é gradual — a mamã fica sempre ao lado dele.`,
+      `Ele aprende a adormecer *sentindo-se seguro* 💛\nQuer ver como? Responda *SIM*`,
     ],
     estado: "interessado",
+    aguarda: "ver",
   },
   {
     id: "resultados",
-    chaves: ["funciona", "resulta", "da resultado", "garante", "garantido", "sera que funciona", "verdade", "eficaz", "quanto tempo", "em quantos dias", "quando vejo", "resultado"],
+    chaves: ["funciona", "resulta", "da resultado", "garante", "garantido", "sera que funciona", "eficaz", "quanto tempo", "em quantos dias", "quando vejo", "resultado", "serve mesmo"],
     msgs: () => [
-      [
-        `💛 Cada bebé tem o seu ritmo — mas o caminho é o mesmo: *rotina + pequenos passos + constância*.`,
-        ``,
-        `✅ Muitas mamãs notam diferença *em poucos dias* quando seguem o plano noite a noite.`,
-        `⚠️ As noites 2 e 3 costumam ser as mais difíceis — é mesmo antes de melhorar.`,
-        ``,
-        `🛡️ E está protegida: tem *${P.garantiaDias} dias de garantia*. Se seguir o plano e achar que não ajudou, devolvemos o seu dinheiro.`,
-      ].join("\n"),
+      `💛 Muitas mamãs notam diferença *em poucos dias* quando seguem o plano noite a noite.${prova()}`,
+      `E a mamã não arrisca nada:\n🛡️ *${P.garantiaDias} dias de garantia* — se não ajudar, devolvemos.\n\nComeçamos? Responda *QUERO*`,
     ],
+    depoimentos: 1,
     estado: "interessado",
-    enviarProvas: 1,
+    aguarda: "quero",
   },
   {
     id: "depoimentos",
-    chaves: ["depoimento", "depoimentos", "prova", "provas", "testemunho", "testemunhos", "alguem ja comprou", "quem comprou", "feedback", "opiniao", "clientes", "video de cliente", "resultados de clientes"],
-    msgs: () => [], // tratado à parte (envia provas reais da pasta database/provas)
+    chaves: ["depoimento", "depoimentos", "prova", "provas", "testemunho", "testemunhos", "alguem ja comprou", "quem comprou", "feedback", "opiniao", "clientes", "video", "videos", "manda video", "ver video"],
+    msgs: () => [`Claro, mamã! Veja 👇`],
+    depoimentos: 2,
+    video: "seNaoHouverDepoimentos",
+    depois: () => [`A próxima pode ser a mamã 💛\nResponda *QUERO* e começa *hoje à noite* 🌙`],
     estado: "interessado",
-    enviarProvas: 3,
+    aguarda: "quero",
   },
   {
     id: "garantia",
     chaves: ["garantia", "devolucao", "devolver", "reembolso", "se nao funcionar", "e se nao resultar", "dinheiro de volta"],
     msgs: () => [
-      [
-        `🛡️ *GARANTIA DE ${P.garantiaDias} DIAS — risco zero para si*`,
-        ``,
-        `Siga o plano durante ${P.garantiaDias} dias. Se achar que não ajudou, envie-nos uma mensagem e *devolvemos o seu dinheiro*. Sem perguntas.`,
-        ``,
-        `Ou seja: a mamã só tem a ganhar. 💛 Quer começar? Responda *QUERO*.`,
-      ].join("\n"),
+      `🛡️ *Garantia de ${P.garantiaDias} dias*\nSiga o plano. Se não ajudar, devolvemos os ${preco}. Sem perguntas.`,
+      `Risco zero para si 💛\nComeçamos? Responda *QUERO*`,
     ],
     estado: "interessado",
+    aguarda: "quero",
   },
+
+  // ---------------------------------------------------------------- OBJEÇÕES
   {
     id: "confianca",
-    chaves: ["golpe", "burla", "e real", "confiavel", "confiar", "seguro", "fraude", "enganar", "e verdade", "medo"],
+    chaves: ["golpe", "burla", "e real", "confiavel", "confiar", "fraude", "enganar", "e verdade", "medo", "nao confio"],
     msgs: () => [
-      [
-        `Entendo perfeitamente a sua preocupação, mamã. 🙏`,
-        ``,
-        `✅ Paga por *M-Pesa ou e-Mola*, direto a uma pessoa real`,
-        `✅ Recebe o guia *aqui nesta conversa*`,
-        `✅ Tem *${P.garantiaDias} dias de garantia* — se não ajudar, devolvemos`,
-        ``,
-        `Pode ver tudo sobre o plano aqui 👉 ${P.linkPagina}`,
-      ].join("\n"),
+      `Entendo a sua preocupação 🙏\n\n✅ Paga a uma *pessoa real* (M-Pesa/e-Mola)\n✅ Recebe *aqui nesta conversa*\n✅ *${P.garantiaDias} dias de garantia*`,
+      `Veja o plano em 50 segundos 👇`,
     ],
+    video: true,
+    depois: () => [`Ficou mais tranquila? 💛 Responda *QUERO* para começar.`],
     estado: "interessado",
-    enviarProvas: 1,
+    aguarda: "quero",
   },
   {
     id: "caro",
-    chaves: ["caro", "muito caro", "desconto", "baixa", "menos", "barato", "nao tenho dinheiro", "sem dinheiro", "fazer por", "mais barato", "negociar", "300", "250", "200"],
+    chaves: ["caro", "muito caro", "desconto", "baixa", "barato", "mais barato", "fazer por", "negociar", "faz por", "deixa por", "300", "250", "200", "150", "100"],
     msgs: () => [
-      [
-        `Entendo, mamã. 💛 Deixe-me pôr as coisas assim:`,
-        ``,
-        `💸 O preço normal é *${antigo}*. ${P.promocao ? `Na *${P.promocao}*` : "Agora"} está a *${preco}* — já com *${poupa} de desconto*.`,
-        ``,
-        `😴 Quanto vale para si voltar a dormir? Ter paciência de manhã? Ver o bebé mais calmo?`,
-        ``,
-        `🛡️ E tem *${P.garantiaDias} dias de garantia*: se não ajudar, devolvemos.`,
-      ].join("\n"),
-      `Posso enviar-lhe os dados para pagar? Responda *SIM* e começa *hoje à noite*. 🌙`,
+      `Entendo, mamã 💛\nMas veja: era *${antigo}*, hoje está a *${preco}*.`,
+      `São menos de *${porDia} MT por dia* durante um mês…\npor noites dormidas e um bebé mais calmo 😴`,
+      `E com garantia de ${P.garantiaDias} dias 🛡️\nEnvio os dados? Responda *SIM*`,
+    ],
+    estado: "interessado",
+    aguarda: "pagar",
+  },
+  {
+    id: "pensar",
+    chaves: ["vou pensar", "pensar", "depois", "mais tarde", "amanha", "outro dia", "logo mais", "ver depois", "deixa ver", "vou ver", "vamos ver", "talvez", "ainda nao", "nao sei"],
+    msgs: () => [
+      `Claro, mamã 💛 Só uma pergunta:\nquantas noites mais quer passar acordada? 😔`,
+      `O plano começa *hoje à noite* — e está a *${preco}*${P.promocao ? ` só na ${P.promocao}` : ""} 🔥\n\nEnvio os dados? Responda *SIM*`,
+    ],
+    estado: "interessado",
+    aguarda: "pagar",
+  },
+  {
+    id: "marido",
+    chaves: ["marido", "esposo", "pai do bebe", "meu homem", "falar com ele", "perguntar ao", "consultar"],
+    msgs: () => [`Boa ideia decidirem juntos 💛\nMostre-lhe este vídeo de 50 segundos 👇`],
+    video: true,
+    depois: () => [`Quando decidirem, é só dizer *QUERO* aqui 🌙`],
+    estado: "interessado",
+    aguarda: "quero",
+  },
+  {
+    id: "semdinheiro",
+    chaves: ["nao tenho dinheiro", "sem dinheiro", "fim do mes", "salario", "ainda nao recebi", "nao tenho agora", "sem saldo", "nao tenho saldo"],
+    msgs: () => [
+      `Sem stress, mamã 💛 Acontece.`,
+      `Quando puder, é só escrever *QUERO* aqui — e começa nessa mesma noite 🌙`,
     ],
     estado: "interessado",
   },
+
+  // ---------------------------------------------------------------- AÇÃO
+  {
+    id: "comprar",
+    chaves: ["quero comprar", "quero", "comprar", "como pago", "como pagar", "pagar", "pagamento", "mpesa", "m pesa", "emola", "e mola", "numero para pagar", "aceito", "bora", "vamos", "manda os dados", "envia os dados", "dados", "quero o plano", "quero o guia", "quero o ebook", "fechado", "pode mandar"],
+    msgs: () => [`Perfeito, mamã! 🥳`, blocoPagamento(), `📩 O guia chega logo a seguir.\nE começa *hoje à noite* 🌙`],
+    estado: "aguardando_pagamento",
+  },
+  {
+    id: "comprovativo",
+    chaves: ["paguei", "ja paguei", "pago", "transferi", "enviei", "fiz o pagamento", "comprovativo", "ja enviei", "ja transferi", "esta pago", "ja mandei"],
+    msgs: () => [`Recebido! 🙏💛\n⏳ Estamos a confirmar o pagamento.\n📩 O guia chega *aqui* em instantes.`, `Se ainda não enviou, mande o *print do comprovativo* 📸`],
+    estado: "comprovativo",
+    avisarDono: true,
+  },
+
+  // ---------------------------------------------------------------- OUTROS
   {
     id: "doente",
-    chaves: ["doente", "febre", "medico", "pediatra", "remedio", "medicamento", "ronca", "respirar", "refluxo", "colica", "colicas", "dor"],
+    chaves: ["doente", "febre", "medico", "pediatra", "remedio", "medicamento", "ronca", "respirar", "refluxo", "colica", "colicas", "dor", "dentes", "dentinhos"],
     msgs: () => [
-      [
-        `💛 Obrigada por partilhar, mamã.`,
-        ``,
-        `O *Noites Tranquilas* é um guia sobre *rotinas de sono* — não substitui o pediatra.`,
-        ``,
-        `🩺 Se o bebé tem febre, dor, cólicas fortes, dificuldade em respirar ou ronca muito, *fale primeiro com o pediatra*. A saúde dele vem sempre primeiro.`,
-        ``,
-        `Quando ele estiver bem, o plano ajuda a criar uma rotina de sono mais calma. 🌙`,
-      ].join("\n"),
+      `💛 A saúde dele vem primeiro.\n🩺 Com febre, dor ou dificuldade a respirar, fale com o *pediatra*.`,
+      `O plano ajuda na *rotina de sono* — quando ele estiver bem, começamos 🌙`,
     ],
   },
   {
     id: "humano",
-    chaves: ["falar com alguem", "quero falar", "falar com uma pessoa", "uma pessoa", "atendente", "pessoa real", "humano", "falar contigo", "falar consigo", "ligar", "chamada", "responsavel", "dono"],
-    msgs: () => [
-      `Claro, mamã! 🙋‍♀️ Já avisei a nossa equipa — vai responder-lhe aqui em breve. 💛\n\nEnquanto isso, se quiser, escreva a sua dúvida que eu tento ajudar.`,
-    ],
+    chaves: ["falar com alguem", "quero falar", "falar com uma pessoa", "uma pessoa", "atendente", "pessoa real", "humano", "ligar", "chamada", "responsavel", "dono"],
+    msgs: () => [`Claro! 🙋‍♀️ Já chamei a nossa equipa — respondem aqui em breve 💛`],
     avisarDono: true,
   },
   {
-    id: "obrigado",
-    chaves: ["obrigado", "obrigada", "valeu", "agradeco", "brigada", "thanks", "ok obrigada"],
+    id: "menu",
+    chaves: ["menu", "ajuda", "opcoes"],
     curta: true,
-    msgs: () => [`De nada, mamã! 💛 Estou aqui para o que precisar. Boa noite de sono para vocês os dois! 🌙😴`],
+    msgs: () => [menuCliente()],
+    aguarda: "menu",
+  },
+  {
+    id: "obrigado",
+    chaves: ["obrigado", "obrigada", "valeu", "agradeco", "brigada", "thanks", "ok obrigada", "ta bem", "ok"],
+    curta: true,
+    msgs: () => [`De nada, mamã! 💛 Estou aqui para o que precisar 🌙`],
   },
   {
     id: "parar",
-    chaves: ["parar", "stop", "nao quero", "nao tenho interesse", "sem interesse", "pare", "nao me mande", "sair", "cancelar"],
+    chaves: ["parar", "stop", "nao quero", "nao tenho interesse", "sem interesse", "pare", "nao me mande", "nao mande mais", "cancelar", "nao obrigada"],
     curta: true,
-    msgs: () => [`Tudo bem, mamã. 💛 Não lhe envio mais mensagens. Se um dia precisar, é só escrever *OLÁ*. Muitas noites tranquilas para si! 🌙`],
+    msgs: () => [`Tudo bem, mamã 💛 Não volto a incomodar.\nSe precisar, é só escrever *OLÁ* 🌙`],
     estado: "parou",
   },
 ];
 
-function menuCliente() {
+// Resposta quando a cliente diz quantas vezes o bebé acorda (depois da saudação)
+function respostaAcordares(n) {
+  const intro = {
+    1: `Já é um bom começo 💛 mas cada acordar ainda pesa, não é?`,
+    2: `3 a 4 vezes… 😮‍💨 isso cansa qualquer mãe.`,
+    3: `5 ou mais… 😔 a mamã quase não dorme.`,
+  }[n];
   return [
-    `Como posso ajudar? Responda com o *número*: 👇`,
-    ``,
-    `1️⃣ Quanto custa?`,
-    `2️⃣ O que vem no guia?`,
-    `3️⃣ Como pago? (M-Pesa / e-Mola)`,
-    `4️⃣ Como recebo?`,
-    `5️⃣ Garantia`,
-    `6️⃣ Ver depoimentos`,
-    `7️⃣ Falar com uma pessoa`,
-  ].join("\n");
+    `${intro}\nE a culpa *não é sua* — ele só ainda não sabe voltar a dormir sozinho.`,
+    `O *Plano de 7 Dias* ensina isso, noite a noite,\n*sem o deixar a chorar sozinho* 🤍`,
+    `Quer ver como funciona? Responda *SIM* 👇`,
+  ];
 }
 
-// número do menu → intenção
+function menuCliente() {
+  return `Como posso ajudar? Responda o *número* 👇\n\n1️⃣ Preço\n2️⃣ O que vem no guia\n3️⃣ Como pagar\n4️⃣ Como recebo\n5️⃣ Garantia\n6️⃣ Ver depoimentos\n7️⃣ Falar com uma pessoa`;
+}
 const MENU_NUMEROS = { 1: "preco", 2: "conteudo", 3: "comprar", 4: "entrega", 5: "garantia", 6: "depoimentos", 7: "humano" };
 
-// Mensagens de seguimento (para quem mostrou interesse e ficou calada)
+// ---------------------------------------------------------------- RECUPERAÇÃO
+// Para quem mostrou interesse e parou de responder. Curtas, com gancho.
 const SEGUIMENTOS = [
-  () => [
-    [
-      `Mamã, ainda está por aí? 💛`,
-      ``,
-      `Sei que a rotina com o bebé é corrida… mas pense nisto: *esta noite* pode ser igual às outras — ou pode ser a *primeira noite do plano*. 🌙`,
-      ``,
-      `Responda *QUERO* e envio-lhe os dados para pagar. Leva 2 minutos. ⏱️`,
-    ].join("\n"),
-  ],
-  () => [
-    [
-      `😔 Cada noite mal dormida pesa: na paciência, no trabalho, na casa… e o bebé também sente.`,
-      ``,
-      `E quanto mais tempo passa, *mais o hábito se instala* — se ele aprendeu a adormecer só ao colo, vai pedir colo em cada acordar.`,
-      ``,
-      `✅ O plano mostra-lhe *exatamente* o que fazer, uma noite de cada vez.`,
-      `🛡️ Com ${P.garantiaDias} dias de garantia.`,
-    ].join("\n"),
-  ],
-  () => [
-    [
-      `${promo}`,
-      ``,
-      `Mamã, passo só para lembrar: o *Noites Tranquilas* está a *${preco}* (em vez de ${antigo}). 💛`,
-      ``,
-      `Imagine daqui a 7 noites: o bebé a dormir melhor e a mamã a acordar descansada. 😴✨`,
-      ``,
-      `Se quiser começar, é só responder *QUERO*. Se não, não volto a incomodar. 🙏`,
-    ].join("\n"),
-  ],
+  { msgs: () => [`Mamã, ficou alguma dúvida? 🤔\nVeja este vídeo rápido 👇`], video: true, depois: () => [`Responda *QUERO* e começa hoje à noite 🌙`] },
+  { msgs: () => [`😔 Esta noite vai ser igual às outras…\nou a *1ª noite do plano*? 🌙`], depoimentos: 1, depois: () => [`Ainda está a *${preco}* 🔥\nResponda *QUERO* 👇`] },
+  { msgs: () => [`Olá, mamã ☀️\nComo foi a noite com o bebé? 😴`] },
+  { msgs: () => [`Mamã, vou fechar o seu atendimento 🙏\n\nSe ainda quiser o plano a *${preco}*, responda *QUERO* agora 💛`] },
 ];
 
-module.exports = { INTENCOES, MENU_NUMEROS, SEGUIMENTOS, menuCliente, pagamento, oferta };
+function primeiroNome(n) {
+  const p = String(n || "").trim().split(/\s+/)[0] || "";
+  return /^[\p{L}]{2,20}$/u.test(p) ? p : "mamã";
+}
+
+module.exports = { INTENCOES, MENU_NUMEROS, SEGUIMENTOS, menuCliente, blocoPagamento, precoCurto, respostaAcordares };

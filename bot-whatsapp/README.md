@@ -1,76 +1,65 @@
-# 🌙 Bot Noites Tranquilas (WhatsApp, privado)
+# 🌙 Bot Noites Tranquilas — WhatsApp (privado)
 
-Bot que atende sozinho as clientes no **privado** do WhatsApp: responde a dúvidas, mostra o preço e a oferta, envia os dados de pagamento, recebe o comprovativo, avisa-te e entrega o ebook quando confirmas. Liga-se por **código de pareamento**, como o WhatsApp Web (igual ao BotCleiton).
+Atende sozinho as clientes no privado: prende a atenção, mostra o plano, envia o vídeo, quebra objeções, envia os dados de pagamento, recebe o comprovativo, avisa-te e entrega o ebook. Recupera quem fica calada. Liga-se por **código de pareamento**, como o BotCleiton.
 
-## 1. Instalar e ligar
+## 1. Ligar
 ```bash
 npm install
 npm start
 ```
-1. Escreve o número do WhatsApp **do bot** com 258 (ex.: `258841234567`).
-2. Aparece um **código de pareamento**.
-3. No telemóvel desse número: **WhatsApp › Dispositivos ligados › Ligar dispositivo › Ligar com número de telefone** › escreve o código.
-4. Pronto: o bot fica ligado. A sessão fica guardada na pasta `auth/`.
+Escreve o número do bot (ex.: `258841234567`) → aparece o **código** → no telemóvel: *Dispositivos ligados › Ligar com número de telefone* → escreve o código. Pronto.
 
-> ⚠️ A pasta `auth/` é o *login* do WhatsApp. Quem a tiver controla o número. Nunca a partilhes nem a envies em zips.
+> ⚠️ A pasta `auth/` é o login do WhatsApp. Nunca a partilhes.
 
-## 2. Configurar (`config.js`)
-- `dono`: o teu número pessoal (recebe os comprovativos e pode dar comandos).
-- `pagamento`: os teus números M-Pesa / e-Mola e o nome do titular.
-- `produto`: preço, preço antigo, nome da promoção, link da página.
-- O ebook que é entregue está em `entregavel/Noites-Tranquilas.pdf`.
+## 2. Preencher `config.js`
+- `dono` — o teu número pessoal (recebe comprovativos e dá comandos)
+- `pagamento` — número **M-Pesa** e **e-Mola** + **nome do titular**
+- `provaSocial` — só se for verdade (ex.: "Já ajudámos 300 mamãs em Moçambique e no Brasil")
+- `ia.chave` — a chave da IA (ver abaixo)
 
-### IA (opcional, para perguntas que o bot não conhece)
-Cria uma chave grátis em https://console.groq.com/keys e, no servidor, define a variável de ambiente:
-```
-GROQ_API_KEY=a_tua_chave
-```
-Nunca escrevas a chave dentro do código. Sem chave, o bot usa as respostas prontas + as que lhe ensinares + o menu.
+## 3. Qual IA usar?
+| Provedor | Qualidade em português | Custo | Onde tirar a chave |
+|---|---|---|---|
+| **Gemini 2.5 Flash** ⭐ recomendado | Excelente, natural | Grátis para começar | aistudio.google.com/apikey |
+| DeepSeek | Muito boa | Muito barato (pago) | platform.deepseek.com/api_keys |
+| Groq | Boa | Grátis com limites | console.groq.com/keys |
 
-## 3. Como o bot atende
-1. **Respostas ensinadas por ti** (comando `.ensinar`) — têm prioridade.
-2. **Respostas prontas** (em `lib/respostas.js`): saudação, preço, oferta, o que vem no guia, como pagar, comprovativo, entrega, idade, "vou ter de deixar chorar?", resultados, depoimentos, garantia, "é golpe?", "está caro", bebé doente, falar com uma pessoa, obrigada, parar. A cliente também pode responder com números do menu (1 a 7).
-3. **IA** (se tiver chave) para o resto.
-4. Se nada servir, mostra o **menu**.
+No `config.js`: `provedor: "gemini"` (ou `"deepseek"` / `"groq"`) e `chave: "a_tua_chave"`. Ou, mais seguro, define a variável `IA_API_KEY` no servidor.
+Sem chave o bot funciona na mesma, só com as respostas prontas e as ensinadas.
 
-Mais:
-- Junta mensagens seguidas da mesma cliente e responde a tudo de uma vez, com "a escrever…" como uma pessoa.
-- Atende várias clientes ao mesmo tempo (cada conversa tem a sua fila).
-- **Foto/print** de uma cliente = comprovativo → responde, reencaminha para ti e diz-te o comando para entregar.
-- **Seguimento:** a quem mostrou interesse e ficou calada, manda até 3 mensagens (25 min, 3 h, 22 h depois), só entre as 8h e as 21h (hora de Maputo). Para quando ela responde, paga ou diz "parar".
-- Se **tu** escreveres numa conversa a partir do telemóvel do bot, o bot cala-se nessa conversa durante 60 min.
-- Ignora grupos (só privado).
+## 4. Como vende (AIDA, mensagens curtas)
+1. **Atenção:** "Olá! O seu bebé acorda quantas vezes por noite? 1️⃣ 2️⃣ 3️⃣"
+2. **Interesse:** "5 ou mais… a culpa não é sua — ele só ainda não sabe voltar a dormir sozinho."
+3. **Desejo:** o que vem no guia + vídeo de 50 s + preço ~900~ ➜ 350 MT
+4. **Ação:** "Responda *QUERO*" → dados M-Pesa/e-Mola → comprovativo → ebook
 
-## 4. Comandos do dono
-Envia do teu número (`dono`) para o bot, ou escreve no próprio telemóvel do bot. `.menu` mostra tudo.
+Objeções com resposta própria: *caro / faz por 200*, *vou pensar*, *vou falar com o marido* (envia o vídeo para ele), *é golpe?*, *não tenho dinheiro agora*, *vai chorar?*, *funciona?*, *idade*, *bebé doente* (manda ao pediatra). Tudo o resto vai para a IA, com as mesmas regras.
 
-| Comando | O que faz |
+**Recuperação** (só entre as 8h e as 21h, para quem mostrou interesse e ficou calada):
+| Quando | Mensagem |
 |---|---|
-| `.ensinar pergunta \| resposta` | Ensina uma resposta nova |
-| `.ensinados` / `.esquecer 3` | Lista / apaga respostas ensinadas |
-| `.testar quanto custa?` | Mostra o que o bot responderia |
-| `.addprova legenda` (a responder a foto/vídeo/áudio) | Guarda um depoimento **real** |
-| `.addprova texto — Nome, Cidade` | Guarda um depoimento de texto |
-| `.provas` / `.delprova 2` | Lista / apaga depoimentos |
-| `.entregar 25884xxxxxxx` | Confirma o pagamento e envia o ebook (dentro da conversa da cliente basta `.entregar`) |
-| `.clientes` | Quantas estão em cada fase |
-| `.pausar 25884xxxxxxx 120` / `.retomar 25884xxxxxxx` | Cala / volta a ligar o bot com uma cliente |
-| `.bot on\|off` · `.seguimento on\|off` | Liga/desliga respostas / seguimentos |
+| 15 min | "Ficou alguma dúvida? 🤔 Veja este vídeo 👇" + vídeo |
+| 2 h | "Esta noite vai ser igual às outras… ou a 1ª noite do plano?" + depoimento |
+| ~23 h | "Como foi a noite com o bebé? 😴" (reabre a conversa) |
+| ~47 h | "Vou fechar o seu atendimento… responda QUERO agora" |
 
-## 5. Testar sem WhatsApp
+## 5. Vídeos
+- `midia/apresentacao.mp4` — o vídeo do plano (o mesmo da página de vendas).
+- `midia/depoimentos/` — copia para aqui os vídeos/fotos/áudios de **clientes reais** (com autorização). O nome do ficheiro vira a legenda. O bot nunca repete o mesmo à mesma cliente.
+
+## 6. Comandos do dono (`.menu`)
+`.ensinar pergunta | resposta` · `.ensinados` · `.esquecer 3` · `.testar texto`
+`.addprova` (a responder a foto/vídeo/áudio) · `.provas` · `.delprova 2`
+`.entregar 25884xxxxxxx` (ou só `.entregar` dentro da conversa) · `.clientes`
+`.pausar 25884xxxxxxx 120` · `.retomar 25884xxxxxxx` · `.bot on|off` · `.seguimento on|off`
+
+Se responderes tu à mão numa conversa, o bot cala-se nela 60 min.
+
+## 7. Testar sem WhatsApp
 ```bash
-npm run testar                         # corre ~25 perguntas típicas
-node testar.js "serve para gémeos?"    # vê a resposta completa a uma pergunta
+npm run testar                  # simula 4 conversas completas
+node testar.js "serve para gémeos?"
 ```
 
-## 6. Hospedar
-Qualquer servidor Node.js 20+ que fique sempre ligado (VPS, Railway, Render com disco, Discloud, Square Cloud…):
-- comando de arranque: `npm start`;
-- a pasta `auth/` e a pasta `database/` têm de **persistir** entre reinícios;
-- na primeira vez precisas da consola para escrever o número e ver o código.
-
-## Regras (para não teres problemas)
-- Depoimentos: só reais e com autorização. Enquanto não houver, o bot fala da garantia.
-- Sem cronómetros falsos nem "últimas vagas" inventadas. O bot usa urgência verdadeira (a promoção, "hoje à noite já pode começar").
-- Sem promessas médicas: em febre, dor ou problemas de respiração, o bot manda falar com o pediatra.
-- Não mandes mensagens a quem não te escreveu primeiro: o WhatsApp bane números que fazem spam.
+## 8. Hospedar
+Servidor Node.js 20+ sempre ligado. Arranque: `npm start`. As pastas `auth/` e `database/` têm de ficar guardadas entre reinícios.
