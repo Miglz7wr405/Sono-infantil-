@@ -17,7 +17,6 @@ import { Logo, Estrelas } from "../components/Decor";
 // Ecrãs: 0 capa · 1 P1 · 2 P2 · 3 P3 · 4 explicação · 5 P4 · 6 P5 · 7 a analisar · 8 resultado
 const TOTAL_PASSOS = 6;
 const ANALISAR = 7;
-const RESULTADO = 8;
 
 type Opcao = { label: string; emoji: string; aplicar: (r: Respostas) => Respostas };
 
@@ -192,8 +191,6 @@ export default function Quiz() {
               }}
             />
           )}
-
-          {ecra === RESULTADO && <Resultado resp={resp} onRefazer={() => irPara(1)} />}
         </main>
       </div>
     </div>
@@ -291,7 +288,16 @@ function Explicacao({
 }) {
   return (
     <section className="pt-4 text-center">
-      <img src={img} alt="" width={1080} height={1080} className="aspect-[4/3] w-full rounded-3xl object-cover shadow-md" />
+      {img ? (
+        <img src={img} alt="" width={1080} height={1080} className="aspect-[4/3] w-full rounded-3xl object-cover shadow-md" />
+      ) : (
+        <div className="ceu-noite relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-3xl shadow-md">
+          <Estrelas />
+          <span className="anim-lua text-7xl" aria-hidden>
+            🌙
+          </span>
+        </div>
+      )}
       <p className="mt-4 text-lg font-extrabold text-lilas">{titulo}</p>
       <h2 className="mt-1 text-xl font-extrabold leading-snug">{texto}</h2>
       {sub && <p className="mt-3 text-lg text-noite/80">{sub}</p>}
@@ -348,60 +354,6 @@ function Analisar({ onFim }: { onFim: () => void }) {
         </span>
       </div>
       <p className="mt-5 text-lg font-bold">{msg}</p>
-    </section>
-  );
-}
-
-function Resultado({ resp, onRefazer }: { resp: Respostas; onRefazer: () => void }) {
-  const perfil = resp.perfil ?? "rotina";
-  const idade = resp.idade ?? "6-12";
-  const nivel = nivelDe(resp.acordares);
-  const P = PERFIS[perfil];
-  const larg = { leve: "33%", moderada: "66%", alta: "92%" }[nivel];
-  const cor = { leve: "bg-lilas", moderada: "bg-lua", alta: "bg-[#E8804F]" }[nivel];
-  const href = `/oferta?perfil=${perfil}&idade=${idade}`;
-
-  return (
-    <section className="pt-3">
-      <div className="flex justify-center">
-        <Logo />
-      </div>
-      <p className="mt-3 rounded-xl bg-noite px-3 py-2 text-center text-sm font-semibold text-white">
-        ✨ Preparado <strong className="text-lua">para o caso do SEU bebé</strong> · {IDADES[idade].faixa}
-      </p>
-      <h1 className="mt-4 text-center text-[1.6rem] font-extrabold leading-tight">
-        O seu bebé tem o <span className="text-lilas">{P.nome}</span>
-      </h1>
-      {CONFIG.vslResultado.src ? (
-        <div className="mt-4">
-          <VSL video={CONFIG.vslResultado} />
-        </div>
-      ) : (
-        <p className="mt-3 text-center text-[1.05rem] leading-relaxed text-noite/85">{P.resumo}</p>
-      )}
-
-      <div className="mt-4 rounded-2xl bg-white px-4 py-3 shadow-sm">
-        <div className="flex items-center justify-between text-base font-bold">
-          <span>Interrupção do sono</span>
-          <span className="capitalize text-lilas">{nivel}</span>
-        </div>
-        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-lilas-claro">
-          <div className={`h-full rounded-full ${cor}`} style={{ width: larg }} />
-        </div>
-      </div>
-
-      <a
-        href={href}
-        className="mt-5 flex min-h-[60px] w-full items-center justify-center rounded-2xl bg-lua px-6 text-center text-lg font-extrabold text-noite shadow-lg transition active:scale-[.98]"
-      >
-        VER O MEU PLANO DE 7 DIAS →
-      </a>
-      <p className="mt-3 text-center text-sm text-noite/70">
-        Este teste é informativo e não substitui a consulta com o pediatra.
-      </p>
-      <button onClick={onRefazer} className="mt-1 min-h-[48px] w-full text-sm font-semibold text-noite/60 underline">
-        Refazer o teste
-      </button>
     </section>
   );
 }

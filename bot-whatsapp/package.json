@@ -1,0 +1,17 @@
+{
+  "name": "bot-noites-tranquilas",
+  "version": "1.0.0",
+  "description": "Bot de WhatsApp (privado) que atende clientes do Noites Tranquilas",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "testar": "node testar.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "openai": "^6.0.0",
+    "pino": "^9.0.0"
+  }
+}

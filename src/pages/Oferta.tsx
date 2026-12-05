@@ -264,6 +264,7 @@ export default function Oferta() {
               precisar de si outra vez. Não é birra. É simplesmente como ele aprendeu.
             </p>
           </div>
+          {IMAGENS.explicacaoNoite && (
           <img
             src={IMAGENS.explicacaoNoite}
             alt="Bebé a dormir tranquilo no berço, de barriga para cima"
@@ -272,6 +273,7 @@ export default function Oferta() {
             loading="lazy"
             className="mt-6 aspect-[16/10] w-full rounded-3xl object-cover ring-1 ring-white/15"
           />
+          )}
           <div className="mt-6 rounded-2xl bg-white/10 p-5 text-center ring-1 ring-white/15">
             <p className="text-lg font-extrabold leading-snug">
               O que aprende, desaprende. 💛
