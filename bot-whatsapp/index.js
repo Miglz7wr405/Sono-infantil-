@@ -26,7 +26,25 @@ const comprovativo = require("./lib/comprovativo");
 const { SEGUIMENTOS, menuCliente } = require("./lib/respostas");
 
 const logger = pino({ level: "silent" });
-const DONO_JID = `${C.dono}@s.whatsapp.net`;
+// Dono: definido ao iniciar (node index.js) ou com .dono — guardado em database/ajustes.json
+const configurado = (n) => n && !/X/i.test(n);
+function donoNumero() {
+  const n = db.ajustes().dono || C.dono;
+  return configurado(n) ? String(n).replace(/\D/g, "") : "";
+}
+function donoJid() {
+  return donoNumero() ? `${donoNumero()}@s.whatsapp.net` : "";
+}
+// a mensagem veio do dono? (número normal ou o LID que o WhatsApp usa agora)
+function eDonoMsg(m) {
+  if (m.key.fromMe || !donoNumero()) return false;
+  const lid = (m.key.remoteJid || "").endsWith("@lid") ? m.key.remoteJid.split("@")[0] : "";
+  if (numeroDe(m.key) === donoNumero()) {
+    if (lid && db.ajustes().donoLid !== lid) db.mudarAjuste("donoLid", lid);
+    return true;
+  }
+  return Boolean(lid && db.ajustes().donoLid === lid);
+}
 
 let sock = null;
 const msgRetryCounterCache = new NodeCache();
@@ -84,12 +102,12 @@ async function enviar(jid, conteudo, { digitar = true } = {}) {
       await sock.sendPresenceUpdate("paused", jid).catch(() => {});
     }
     const r = await sock.sendMessage(jid, conteudo);
-    if (jid !== DONO_JID) console.log(`   💬 respondi: ${(conteudo.text || conteudo.caption || "[ficheiro]").split("\n")[0].slice(0, 60)}`);
+    if (jid !== donoJid()) console.log(`   💬 respondi: ${(conteudo.text || conteudo.caption || "[ficheiro]").split("\n")[0].slice(0, 60)}`);
     if (r?.key?.id) {
       enviadosPeloBot.add(r.key.id);
       if (enviadosPeloBot.size > 5000) enviadosPeloBot.delete(enviadosPeloBot.values().next().value);
     }
-    if (conteudo.text && jid !== DONO_JID) db.addHistorico(jid, "bot", conteudo.text);
+    if (conteudo.text && jid !== donoJid()) db.addHistorico(jid, "bot", conteudo.text);
     return r;
   } catch (e) {
     console.log("⚠️ Falha a enviar para", jid, e?.message || e);
@@ -102,8 +120,8 @@ async function enviarVarias(jid, msgs) {
 }
 
 async function avisarDono(texto) {
-  if (!C.dono || C.dono.includes("X")) return;
-  await enviar(DONO_JID, { text: texto }, { digitar: false });
+  if (!donoJid()) return console.log("ℹ️  (sem dono definido) " + texto.split("\n")[0]);
+  await enviar(donoJid(), { text: texto }, { digitar: false });
 }
 
 // ---------------------------------------------------------------- vídeo e depoimentos
@@ -199,183 +217,61 @@ function acharCliente(arg) {
   return c ? c.jid : `${n}@s.whatsapp.net`;
 }
 
-const AJUDA = () =>
-  [
-    `🤖 *MENU DO DONO — Bot Noites Tranquilas*`,
-    ``,
-    `🧠 *ENSINAR*`,
-    `▸ ${C.prefixo}ensinar pergunta | resposta`,
-    `   ex.: ${C.prefixo}ensinar serve para gémeos? | Sim! O plano serve para gémeos 💛…`,
-    `▸ ${C.prefixo}ensinados — lista o que já ensinaste`,
-    `▸ ${C.prefixo}esquecer 3 — apaga a resposta nº 3`,
-    `▸ ${C.prefixo}testar texto — vê o que o bot responderia`,
-    ``,
-    `📲 *DEPOIMENTOS (só reais, com autorização)*`,
-    `▸ Copia vídeos/fotos para a pasta midia/depoimentos (mais fácil)`,
-    `▸ Responde a uma foto/vídeo/áudio com ${C.prefixo}addprova legenda`,
-    `▸ ${C.prefixo}addprova texto do depoimento — guarda só texto`,
-    `▸ ${C.prefixo}provas — lista · ${C.prefixo}delprova 2 — apaga`,
-    ``,
-    `💳 *PAGAMENTO (os teus números)*`,
-    `▸ ${C.prefixo}mpesa 841234567 Nome do Titular`,
-    `▸ ${C.prefixo}emola 861234567 Nome do Titular`,
-    `▸ ${C.prefixo}mpesa off  — esconde o M-Pesa (igual para e-Mola)`,
-    `▸ ${C.prefixo}pagamento — vê como a cliente recebe`,
-    ``,
-    `💰 *VENDAS*`,
-    `▸ ${C.prefixo}entregar 25884xxxxxxx — confirma pagamento e envia o ebook`,
-    `   (dentro da conversa da cliente basta ${C.prefixo}entregar)`,
-    `▸ ${C.prefixo}clientes — resumo de quem está em cada fase`,
-    ``,
-    `⏸️ *CONTROLO*`,
-    `▸ ${C.prefixo}pausar 25884xxxxxxx 120 — bot cala-se com essa cliente (min)`,
-    `▸ ${C.prefixo}retomar 25884xxxxxxx`,
-    `▸ ${C.prefixo}bot on | off — liga/desliga as respostas`,
-    `▸ ${C.prefixo}seguimento on | off — mensagens de seguimento`,
-    ``,
-    `💡 Se escreveres tu mesmo numa conversa, o bot pausa-a ${C.pausaQuandoDonoFalaMin} min sozinho.`,
-  ].join("\n");
+// =================== COMANDOS (pasta comandos/, igual ao BotCleiton) ===================
+// Cada ficheiro: module.exports = { comando: ["nome"], categoria, uso, descricao, run: async (sock, msg, args, ctx) => {} }
+// Para criar um comando novo basta pôr um ficheiro .js na pasta comandos/ e reiniciar.
+const PASTA_COMANDOS = path.join(__dirname, "comandos");
+let comandosCarregados = {};
+let listaComandos = [];
+function carregarComandos() {
+  comandosCarregados = {};
+  listaComandos = [];
+  if (!fs.existsSync(PASTA_COMANDOS)) return console.log("📁 Pasta comandos/ não encontrada");
+  const ficheiros = fs.readdirSync(PASTA_COMANDOS).filter((f) => f.endsWith(".js"));
+  for (const f of ficheiros) {
+    try {
+      const caminho = path.join(PASTA_COMANDOS, f);
+      delete require.cache[require.resolve(caminho)];
+      const cmd = require(caminho);
+      const nomes = [].concat(cmd.comando || cmd.name || cmd.nome || f.replace(".js", ""));
+      cmd.comando = nomes;
+      for (const n of nomes) comandosCarregados[String(n).toLowerCase()] = cmd;
+      listaComandos.push(cmd);
+    } catch (e) {
+      console.log(`❌ Erro ao carregar comando ${f}:`, e.message);
+    }
+  }
+  console.log(`✅ ${listaComandos.length}/${ficheiros.length} comandos carregados`);
+}
+carregarComandos();
 
 async function comandoDono(m, texto, jidConversa) {
-  const [cmdBruto, ...resto] = texto.slice(C.prefixo.length).trim().split(/\s+/);
-  const cmd = (cmdBruto || "").toLowerCase();
-  const arg = resto.join(" ").trim();
+  const args = texto.slice(C.prefixo.length).trim().split(/\s+/);
+  const cmd = (args.shift() || "").toLowerCase();
+  const arg = args.join(" ").trim();
   const meu = (sock.user?.id || "").split(":")[0].split("@")[0];
   const meuLid = (sock.user?.lid || "").split(":")[0].split("@")[0];
   const base = jidConversa.split("@")[0];
-  const naConversaDeCliente = jidConversa !== DONO_JID && base !== meu && base !== meuLid && numeroDe(m.key) !== C.dono;
-  // nunca responder ao comando dentro da conversa da cliente: a resposta vai para o dono
-  const donoOk = C.dono && !C.dono.includes("X");
-  const responderA = naConversaDeCliente ? (donoOk ? DONO_JID : `${meu}@s.whatsapp.net`) : jidConversa;
+  const naConversaDeCliente = jidConversa !== donoJid() && base !== meu && base !== meuLid && !eDonoMsg(m) && base !== db.ajustes().donoLid;
+  // dentro da conversa de uma cliente a resposta do comando vai para o dono (a cliente não vê)
+  const responderA = naConversaDeCliente ? donoJid() || `${meu}@s.whatsapp.net` : jidConversa;
   const r = (t) => enviar(responderA, { text: t }, { digitar: false });
 
-  switch (cmd) {
-    case "menu":
-    case "ajuda":
-    case "comandos":
-      return r(AJUDA());
-
-    case "ensinar": {
-      const [p, ...rs] = arg.split("|");
-      const resp = rs.join("|").trim();
-      if (!p?.trim() || !resp) return r(`❌ Usa assim:\n${C.prefixo}ensinar pergunta | resposta`);
-      const total = db.ensinar(p.trim(), resp);
-      return r(`✅ Aprendido! Quando perguntarem *"${p.trim()}"* vou responder:\n\n${resp}\n\n🧠 Respostas ensinadas: ${total}`);
-    }
-    case "ensinados": {
-      const l = db.ensinados();
-      if (!l.length) return r(`📭 Ainda não me ensinaste nada.\nUsa: ${C.prefixo}ensinar pergunta | resposta`);
-      return r(`🧠 *RESPOSTAS ENSINADAS*\n\n` + l.map((e, i) => `*${i + 1}.* ${e.pergunta}\n   ↳ ${e.resposta.slice(0, 80)}${e.resposta.length > 80 ? "…" : ""}`).join("\n\n"));
-    }
-    case "esquecer": {
-      const x = db.esquecer(parseInt(arg, 10));
-      return r(x ? `🗑️ Esqueci: "${x.pergunta}"` : `❌ Número inválido. Vê a lista com ${C.prefixo}ensinados`);
-    }
-    case "testar": {
-      if (!arg) return r(`Usa: ${C.prefixo}testar quanto custa?`);
-      const res = await cerebro.responder({ jid: "teste", estado: "novo", historico: [] }, arg);
-      const extra = [res.video && "🎬 + vídeo", res.depoimentos && `📲 + ${res.depoimentos} depoimento(s)`].filter(Boolean).join("  ");
-      return r(`🧪 *Origem:* ${res.origem} ${extra}\n\n` + [...res.msgs, ...(res.depois || [])].join("\n\n— — —\n\n"));
-    }
-
-    case "addprova": {
-      const ctx = m.message?.extendedTextMessage?.contextInfo;
-      const citada = ctx?.quotedMessage;
-      if (citada) {
-        const tipo = citada.imageMessage ? "imagem" : citada.videoMessage ? "video" : citada.audioMessage ? "audio" : null;
-        if (!tipo) return r(`❌ Responde a uma *foto, vídeo ou áudio* com ${C.prefixo}addprova`);
-        const buf = await downloadMediaMessage({ key: { remoteJid: jidConversa, id: ctx.stanzaId, participant: ctx.participant }, message: citada }, "buffer", {}, { logger, reuploadRequest: sock.updateMediaMessage });
-        const ext = { imagem: "jpg", video: "mp4", audio: "ogg" }[tipo];
-        const ficheiro = `prova-${Date.now()}.${ext}`;
-        fs.writeFileSync(path.join(db.DIR, "provas", ficheiro), buf);
-        db.addProva({ tipo, ficheiro, legenda: arg });
-        return r(`✅ Depoimento (${tipo}) guardado! Total: ${db.provas().length}`);
-      }
-      if (!arg) return r(`❌ Responde a uma foto/vídeo/áudio com ${C.prefixo}addprova, ou escreve ${C.prefixo}addprova texto do depoimento — Nome, Cidade`);
-      db.addProva({ tipo: "texto", texto: arg });
-      return r(`✅ Depoimento de texto guardado! Total: ${db.provas().length}`);
-    }
-    case "provas": {
-      const l = db.provas();
-      if (!l.length) return r(`📭 Sem depoimentos. Adiciona só depoimentos *reais* com ${C.prefixo}addprova`);
-      return r(`📲 *DEPOIMENTOS*\n\n` + l.map((p, i) => `*${i + 1}.* [${p.tipo}] ${(p.legenda || p.texto || "").slice(0, 60)}`).join("\n"));
-    }
-    case "delprova": {
-      const x = db.removerProva(parseInt(arg, 10));
-      return r(x ? `🗑️ Depoimento apagado.` : `❌ Número inválido. Vê ${C.prefixo}provas`);
-    }
-
-    case "mpesa":
-    case "emola": {
-      const rotulo = cmd === "mpesa" ? "M-Pesa" : "e-Mola";
-      if (/^(off|desligar|remover|apagar)$/i.test(arg)) {
-        const atual = db.contasPagamento()[cmd];
-        db.mudarConta(cmd, { ...atual, ativo: false });
-        return r(`⛔ ${rotulo} escondido. As clientes só veem a outra conta.\nPara voltar: ${C.prefixo}${cmd} número Nome`);
-      }
-      const mm = arg.match(/^\+?([\d\s]{9,15})\s+(.{2,60})$/);
-      if (!mm) return r(`❌ Usa assim:\n${C.prefixo}${cmd} ${cmd === "mpesa" ? "84" : "86"}1234567 Nome do Titular`);
-      const numero = mm[1].replace(/\s/g, "").replace(/^258/, "");
-      db.mudarConta(cmd, { numero, nome: mm[2].trim(), ativo: true });
-      return r(`✅ *${rotulo}* guardado!\n📲 ${numero}\n👤 ${mm[2].trim()}\n\nVê como fica: ${C.prefixo}pagamento`);
-    }
-    case "pagamento": {
-      return r(`👀 *Assim a cliente recebe:*\n\n` + require("./lib/respostas").blocoPagamento());
-    }
-
-    case "entregar":
-    case "confirmar": {
-      const alvo = arg ? acharCliente(arg) : naConversaDeCliente ? jidConversa : null;
-      if (!alvo) return r(`❌ Usa: ${C.prefixo}entregar 25884xxxxxxx (ou escreve ${C.prefixo}entregar dentro da conversa da cliente)`);
-      return r(await entregar(alvo));
-    }
-    case "clientes": {
-      const l = db.todosClientes().filter((c) => !c.jid.startsWith("teste"));
-      const por = (e) => l.filter((c) => c.estado === e);
-      const lin = (arr) => arr.slice(-8).map((c) => `   • ${c.numero || c.jid.split("@")[0]}`).join("\n");
-      return r(
-        [
-          `📊 *CLIENTES* (${l.length})`,
-          ``,
-          `🆕 Novos: ${por("novo").length}`,
-          `👀 Interessados: ${por("interessado").length}`,
-          `💳 A aguardar pagamento: ${por("aguardando_pagamento").length}`,
-          lin(por("aguardando_pagamento")),
-          `🧾 Comprovativo enviado (falta entregar): ${por("comprovativo").length}`,
-          lin(por("comprovativo")),
-          `✅ Clientes: ${por("cliente").length}`,
-          `🚫 Pediram para parar: ${por("parou").length}`,
-        ].filter(Boolean).join("\n")
-      );
-    }
-
-    case "pausar": {
-      const [numOuMin, min2] = arg.split(/\s+/);
-      let alvo, min;
-      if (naConversaDeCliente && (!numOuMin || numOuMin.length < 6)) { alvo = jidConversa; min = parseInt(numOuMin, 10) || 120; }
-      else { alvo = acharCliente(numOuMin); min = parseInt(min2, 10) || 120; }
-      if (!alvo) return r(`❌ Usa: ${C.prefixo}pausar 25884xxxxxxx 120`);
-      db.atualizarCliente(alvo, { pausaAte: Date.now() + min * 60000 });
-      return r(`⏸️ Bot pausado com ${alvo.split("@")[0]} durante ${min} min.`);
-    }
-    case "retomar": {
-      const alvo = arg ? acharCliente(arg) : naConversaDeCliente ? jidConversa : null;
-      if (!alvo) return r(`❌ Usa: ${C.prefixo}retomar 25884xxxxxxx`);
-      db.atualizarCliente(alvo, { pausaAte: 0 });
-      return r(`▶️ Bot voltou a responder a ${alvo.split("@")[0]}.`);
-    }
-    case "bot": {
-      const on = /on|ligar|ativar|1/i.test(arg);
-      db.mudarAjuste("botLigado", on);
-      return r(on ? `✅ Bot LIGADO — a responder às clientes.` : `⛔ Bot DESLIGADO — não responde a ninguém até ${C.prefixo}bot on`);
-    }
-    case "seguimento": {
-      const on = /on|ligar|ativar|1/i.test(arg);
-      db.mudarAjuste("seguimentoLigado", on);
-      return r(on ? `✅ Mensagens de seguimento LIGADAS.` : `⛔ Mensagens de seguimento DESLIGADAS.`);
-    }
-    default:
-      return r(`❓ Comando desconhecido. Escreve ${C.prefixo}menu`);
+  if (cmd === "recarregar") {
+    carregarComandos();
+    return r(`🔄 ${listaComandos.length} comandos recarregados.`);
+  }
+  const comando = comandosCarregados[cmd];
+  if (!comando) return r(`❓ Comando *${C.prefixo}${cmd}* não existe. Escreve ${C.prefixo}menu`);
+  console.log(`👑 comando ${C.prefixo}${cmd} ${arg}`);
+  const ctx = {
+    from: jidConversa, jidConversa, naConversaDeCliente, cmd, arg, r, C, db, cerebro, logger, downloadMediaMessage,
+    entregar, acharCliente, enviar, donoNumero, todosComandos: () => listaComandos,
+  };
+  try {
+    await comando.run(sock, m, args, ctx);
+  } catch (e) {
+    await r(`❌ Erro no comando ${cmd}: ${e?.message || e}`);
   }
 }
 
@@ -441,8 +337,7 @@ async function atenderComprovativo(m, jid, { texto, buffer, mime, semLeitura }) 
   else if (semLeitura) analise = { entregar: true, motivo: "ficheiro não lido automaticamente — confere tu", lido: false, chave: null };
   else analise = await comprovativo.analisar({ texto, buffer, mime });
 
-  const donoOk = C.dono && !C.dono.includes("X");
-  if (donoOk) await sock.sendMessage(DONO_JID, { forward: m }).catch(() => {});
+  if (donoJid()) await sock.sendMessage(donoJid(), { forward: m }).catch(() => {});
 
   if (analise.entregar) {
     const r = await entregar(jid);
@@ -500,7 +395,7 @@ async function processar(m, tipoUpsert) {
   if (ts && ts < inicioConexao - 10 * 60000) return;
 
   if (!m.key.fromMe) console.log(`📩 ${m.pushName || ""} (${numero}): ${texto || "[" + tipo + "]"}`);
-  const eDono = !m.key.fromMe && numero === C.dono;
+  const eDono = eDonoMsg(m);
 
   // ------ mensagens enviadas a partir do telemóvel do bot ------
   if (m.key.fromMe) {
@@ -627,7 +522,7 @@ async function ligar() {
       inicioConexao = Date.now();
       console.log("✅ Conectado com sucesso via pareamento!");
       console.log(`✅ Bot ligado como ${sock.user?.id?.split(":")[0]} — a atender no privado 🌙`);
-      avisarDono(`🤖 Bot Noites Tranquilas ligado! Escreve *${C.prefixo}menu* para veres os comandos.`).catch(() => {});
+      avisarDono(`🤖 Bot Noites Tranquilas ligado! Já te reconheço como dono 👑 Escreve *${C.prefixo}menu* para veres os comandos.`).catch(() => {});
     }
     if (connection === "close") {
       const code = lastDisconnect?.error?.output?.statusCode;
@@ -665,6 +560,15 @@ const configuracao = require("./lib/configuracao");
   console.log("🤖 Iniciando bot WhatsApp (Código de Pareamento)...");
   // chave da IA: pedida só na 1ª vez (ou com: node index.js --configurar)
   await configuracao.pedirChaveIA({ forcar: process.argv.includes("--configurar") });
+  if (!donoNumero()) {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    const n = await new Promise((resolve) => {
+      console.log("👑 Digite o SEU número (dono) com DDI (ex: 258879468903):");
+      rl.question("", (a) => { rl.close(); resolve(a.trim().replace(/\D/g, "")); });
+    });
+    if (n.length >= 11) { db.mudarAjuste("dono", n); console.log(`✅ Dono: +${n} — manda .menu desse número para veres os comandos.`); }
+    else console.log("⚠️ Sem dono. Depois manda do telemóvel do bot: .dono 258XXXXXXXXX");
+  } else console.log(`👑 Dono: +${donoNumero()}`);
   console.log(ia.configurada() ? `🧠 IA ativa: ${C.ia.provedor} (${ia.modelo()})` : "ℹ️  IA desligada: o bot usa as respostas prontas e as ensinadas.");
   await ligar();
 })().catch((err) => {

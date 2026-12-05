@@ -8,6 +8,7 @@ npm install
 node index.js
 ```
 1. Só na 1ª vez: `🧠 Qual IA?` → **1** Gemini ou **2** DeepSeek → cola a chave (fica guardada).
+   Depois `👑 Digite o SEU número (dono)` → o teu número pessoal (de onde mandas os comandos).
 2. `📱 Digite o número com DDI (ex: 258879468903):` → escreve o número do bot.
 3. `✅ Código de pareamento: XXXXXXXX` → no telemóvel: *Dispositivos ligados › Ligar dispositivo › Ligar com número de telefone* → escreve o código. Pronto.
 
@@ -59,6 +60,11 @@ Objeções com resposta própria: *caro / faz por 200*, *vou pensar*, *vou falar
 - `midia/depoimentos/` — copia para aqui os vídeos/fotos/áudios de **clientes reais** (com autorização). O nome do ficheiro vira a legenda. O bot nunca repete o mesmo à mesma cliente.
 
 ## 6. Comandos do dono (`.menu`)
+Os comandos estão na pasta **`comandos/`**, um ficheiro por comando (como no BotCleiton). Para criar um novo, copia um ficheiro, muda o `comando` e o `run`, e manda `.recarregar`.
+
+Funcionam **só** do teu número de dono (pedido no `node index.js`, ou `.dono 258…`) ou do próprio telemóvel do bot. Se uma cliente escrever `.menu`, recebe o menu de cliente.
+
+`.menu` · `.ping` · `.dono 258…` · `.recarregar`
 `.ensinar pergunta | resposta` · `.ensinados` · `.esquecer 3` · `.testar texto`
 `.addprova` (a responder a foto/vídeo/áudio) · `.provas` · `.delprova 2`
 `.mpesa 84… Nome` · `.emola 86… Nome` · `.mpesa off` · `.pagamento`
@@ -74,7 +80,7 @@ node testar.js "serve para gémeos?"
 ```
 
 ## 8. Hospedar
-Servidor Node.js 20+ sempre ligado. Arranque: `npm start`. As pastas `auth/` e `database/` têm de ficar guardadas entre reinícios.
+Servidor Node.js 20+ sempre ligado. Arranque: `node index.js`. As pastas `auth/` e `database/` têm de ficar guardadas entre reinícios.
 
 ## Não responde? (ver o terminal)
 Cada mensagem que chega aparece no terminal assim:
