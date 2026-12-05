@@ -97,7 +97,7 @@ export default function Oferta() {
       <button
         onClick={() => comprar(perfilNome)}
         aria-label={`${texto} — ${PRECO}`}
-        className="cta-bf cta-abanar relative block w-full rounded-[22px] p-[2px] text-left transition active:scale-[.98]"
+        className="cta-bf relative block w-full rounded-[22px] p-[2px] text-left transition active:scale-[.98]"
       >
         {/* selo do desconto */}
         {PROMO && <span className="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E0263C] px-4 py-1 text-[12px] font-black uppercase tracking-[.12em] text-white shadow-[0_6px_18px_-4px_rgba(224,38,60,.8)] ring-2 ring-black">
@@ -123,14 +123,16 @@ export default function Oferta() {
 
           {/* botão */}
           <span className="relative mt-3.5 block">
-          <span className="cta-batida cta-brilho relative flex min-h-[62px] items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFE08A] via-[#F5C451] to-[#E2A22E] px-4 text-black shadow-[inset_0_-3px_0_rgba(0,0,0,.18),inset_0_2px_0_rgba(255,255,255,.6)]">
+          <span className="cta-clique cta-brilho relative flex min-h-[62px] items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFE08A] via-[#F5C451] to-[#E2A22E] px-4 text-black shadow-[inset_0_-3px_0_rgba(0,0,0,.18),inset_0_2px_0_rgba(255,255,255,.6)]">
             <span className="text-center text-[1.12rem] font-black uppercase leading-tight tracking-wide">{texto}</span>
             <svg viewBox="0 0 24 24" className="cta-seta h-6 w-6 shrink-0 fill-none stroke-black stroke-[3]" aria-hidden>
               <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
+            {/* onda no sítio do toque */}
+            <span className="cta-onda pointer-events-none absolute bottom-1 right-9 h-12 w-12 rounded-full bg-white" aria-hidden />
           </span>
-            {/* dedo a tocar no botão */}
-            <span className="cta-dedo pointer-events-none absolute -bottom-8 right-4 z-10 text-[2.1rem] drop-shadow-[0_4px_6px_rgba(0,0,0,.6)]" aria-hidden>
+            {/* dedo a carregar no botão */}
+            <span className="cta-dedo pointer-events-none absolute -bottom-4 right-6 z-10 origin-top text-[2.4rem] leading-none drop-shadow-[0_6px_8px_rgba(0,0,0,.65)]" aria-hidden>
               👆
             </span>
           </span>
