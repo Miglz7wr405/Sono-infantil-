@@ -11,6 +11,12 @@ export const CONFIG = {
   precoAntigo: 900,
   moeda: "MT",
 
+  // Links de pagamento (PaySuite). A página /pagamento mostra os dois botões.
+  pagamento: {
+    emola: "https://paysuite.tech/checkout/01m942bkyb524x5t9bpnnm36q5",
+    mpesa: "https://paysuite.tech/checkout/01m9430gh3ng28tv804cet28t7",
+  },
+
   // Faixa/selo da promoção (mude o nome quando mudar a campanha).
   // Ex.: "OFERTA DE DEZEMBRO", "BLACK FRIDAY", "PROMOÇÃO DE NATAL".
   // Deixe vazio ("") para esconder a faixa.

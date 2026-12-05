@@ -6,14 +6,21 @@ import "./index.css";
 
 // A página de vendas é carregada à parte, para o quiz abrir mais depressa.
 const Oferta = lazy(() => import("./pages/Oferta"));
+const Pagamento = lazy(() => import("./pages/Pagamento"));
 
 iniciarPixels();
 
-const naOferta = window.location.pathname.replace(/\/+$/, "") === "/oferta";
+const caminho = window.location.pathname.replace(/\/+$/, "");
+const naOferta = caminho === "/oferta";
+const noPagamento = caminho === "/pagamento";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {naOferta ? (
+    {noPagamento ? (
+      <Suspense fallback={<div className="min-h-screen bg-noite" />}>
+        <Pagamento />
+      </Suspense>
+    ) : naOferta ? (
       <Suspense fallback={<div className="min-h-screen bg-creme" />}>
         <Oferta />
       </Suspense>
