@@ -6,6 +6,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const readline = require("readline");
 const pino = require("pino");
 const {
   default: makeWASocket,
@@ -549,23 +550,36 @@ async function cicloSeguimento() {
 setInterval(() => cicloSeguimento().catch(() => {}), 60 * 1000);
 
 // ---------------------------------------------------------------- ligação (igual ao BotCleiton)
-let numeroBot = null; // pedido antes de ligar (ecrã 2)
-async function pedirCodigo(s) {
-  const numero = numeroBot || (await configuracao.ecraNumero());
-  await esperar(1500);
-  const codigo = await s.requestPairingCode(numero);
-  configuracao.ecra("✅ CÓDIGO DE PAREAMENTO", [
-    "",
-    "        " + String(codigo).replace(/(.{4})(?=.)/, "$1-"),
-    "",
-    "No telemóvel do bot:",
-    "WhatsApp › Dispositivos ligados ›",
-    "Ligar dispositivo › Ligar com número de telefone",
-    "e escreva o código acima.",
-  ]);
+// =================== PEDIR CÓDIGO DE PAREAMENTO (igual ao BotCleiton) ===================
+async function requestPairingCode(sock) {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+
+  return new Promise((resolve) => {
+    console.log("📱 Digite o número com DDI (ex: 258879468903):");
+    rl.question("", (answer) => {
+      rl.close();
+      const cleanNumber = answer.trim().replace(/\D/g, "");
+      if (cleanNumber.length < 10) {
+        console.log("❌ Número inválido.");
+        process.exit(1);
+      }
+      console.log("🔐 Solicitando código de pareamento...");
+      sock.requestPairingCode(cleanNumber).then((code) => {
+        console.log(`✅ Código de pareamento: ${code}`);
+        resolve(code);
+      }).catch((err) => {
+        console.log("❌ Erro ao solicitar código:", err.message);
+        process.exit(1);
+      });
+    });
+  });
 }
 
 async function ligar() {
+  console.log("🚀 Iniciando a conexão...");
   const { state, saveCreds } = await useMultiFileAuthState(path.join(__dirname, "auth"));
   const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
 
@@ -579,13 +593,17 @@ async function ligar() {
     syncFullHistory: false,
   });
 
+  if (!state.creds.registered) {
+    await requestPairingCode(sock);
+  }
+
   sock.ev.on("creds.update", saveCreds);
-  if (!state.creds.registered) pedirCodigo(sock).catch((e) => console.log("❌ Erro no código:", e?.message || e));
 
   sock.ev.on("connection.update", ({ connection, lastDisconnect }) => {
     if (connection === "open") {
       tentativas = 0;
       inicioConexao = Date.now();
+      console.log("✅ Conectado com sucesso via pareamento!");
       console.log(`✅ Bot ligado como ${sock.user?.id?.split(":")[0]} — a atender no privado 🌙`);
       avisarDono(`🤖 Bot Noites Tranquilas ligado! Escreve *${C.prefixo}menu* para veres os comandos.`).catch(() => {});
     }
@@ -617,18 +635,17 @@ process.on("uncaughtException", (e) => {
   console.log("⚠️ Erro:", e?.message || e);
 });
 
+// =================== INICIAR BOT ===================
 const ia = require("./lib/ia");
 const configuracao = require("./lib/configuracao");
 
 (async () => {
-  console.log("🌙 A iniciar o Bot Noites Tranquilas…");
-  // Ecrã 1: chave da IA (só na 1ª vez, ou com npm run configurar)
-  await configuracao.ecraIA({ forcar: process.argv.includes("--configurar") });
+  console.log("🤖 Iniciando bot WhatsApp (Código de Pareamento)...");
+  // chave da IA: pedida só na 1ª vez (ou com: node index.js --configurar)
+  await configuracao.pedirChaveIA({ forcar: process.argv.includes("--configurar") });
   console.log(ia.configurada() ? `🧠 IA ativa: ${C.ia.provedor} (${ia.modelo()})` : "ℹ️  IA desligada: o bot usa as respostas prontas e as ensinadas.");
-  // Ecrã 2: número do bot (só se ainda não estiver ligado)
-  const credenciais = path.join(__dirname, "auth", "creds.json");
-  let registado = false;
-  try { registado = JSON.parse(fs.readFileSync(credenciais, "utf8")).registered === true; } catch {}
-  if (!registado) numeroBot = await configuracao.ecraNumero();
   await ligar();
-})().catch((e) => console.log("💥", e?.message || e));
+})().catch((err) => {
+  console.log("💥 Falha crítica no bot:", err?.message || err);
+  setTimeout(() => ligar().catch(() => {}), 10000);
+});

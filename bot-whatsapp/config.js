@@ -54,8 +54,8 @@ module.exports = {
   // plano grátis). Alternativa barata e muito boa: DeepSeek.
   //   gemini   → chave em https://aistudio.google.com/apikey
   //   deepseek → chave em https://platform.deepseek.com/api_keys
-  // Não precisas de mexer aqui: ao fazer npm start o bot pede a chave num
-  // ecrã e guarda-a em database/ia.json. Para trocar: npm run configurar
+  // Não precisas de mexer aqui: ao fazer node index.js o bot pede a chave
+  // e guarda-a em database/ia.json. Para trocar: node index.js --configurar
   // (Também aceita a variável de ambiente IA_API_KEY no servidor.)
   ia: {
     provedor: "gemini",

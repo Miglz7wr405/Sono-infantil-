@@ -36,7 +36,7 @@ async function conversar(mensagens, { maxTokens = 400, temperatura = 0.6 } = {})
     return r.choices?.[0]?.message?.content?.trim() || null;
   } catch (e) {
     const s = e?.status;
-    if (s === 400 || s === 401 || s === 403) console.log(`❌ IA: a ${C.ia.provedor} recusou o pedido — confirma a chave (para trocar: npm run configurar).`);
+    if (s === 400 || s === 401 || s === 403) console.log(`❌ IA: a ${C.ia.provedor} recusou o pedido — confirma a chave (para trocar: node index.js --configurar).`);
     else if (s === 402) console.log(`❌ IA: conta ${C.ia.provedor} sem saldo.`);
     else if (s === 429) console.log(`⚠️ IA: limite de pedidos atingido (${C.ia.provedor}). A usar respostas prontas.`);
     else console.log("⚠️ IA falhou:", s || "", e?.message || e);

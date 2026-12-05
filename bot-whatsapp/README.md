@@ -2,16 +2,16 @@
 
 Atende sozinho as clientes no privado: prende a atenção, mostra o plano, envia o vídeo, quebra objeções, envia os dados de pagamento, recebe o comprovativo, avisa-te e entrega o ebook. Recupera quem fica calada. Liga-se por **código de pareamento**, como o BotCleiton.
 
-## 1. Ligar
+## 1. Ligar (igual ao BotCleiton)
 ```bash
 npm install
-npm start
+node index.js
 ```
-Aparecem 2 ecrãs:
-1. **Chave da IA** — escolhe 1 (Gemini) ou 2 (DeepSeek) e cola a chave. O bot testa-a e guarda-a (não volta a pedir). Enter = sem IA.
-2. **Número do bot** — escreve o número (ex.: `258841234567`) → aparece o **código** → no telemóvel: *Dispositivos ligados › Ligar com número de telefone* → escreve o código. Pronto.
+1. Só na 1ª vez: `🧠 Qual IA?` → **1** Gemini ou **2** DeepSeek → cola a chave (fica guardada).
+2. `📱 Digite o número com DDI (ex: 258879468903):` → escreve o número do bot.
+3. `✅ Código de pareamento: XXXXXXXX` → no telemóvel: *Dispositivos ligados › Ligar dispositivo › Ligar com número de telefone* → escreve o código. Pronto.
 
-Para trocar a chave depois: `npm run configurar`.
+Para trocar a chave da IA: `node index.js --configurar`.
 
 > ⚠️ A pasta `auth/` é o login do WhatsApp. Nunca a partilhes.
 
@@ -27,7 +27,7 @@ Para trocar a chave depois: `npm run configurar`.
 | **Gemini 2.5 Flash** ⭐ recomendado | Excelente, natural | Grátis para começar | aistudio.google.com/apikey |
 | DeepSeek | Muito boa | Muito barato (pago) | platform.deepseek.com/api_keys |
 
-A chave é pedida no ecrã do `npm start` e fica em `database/ia.json` (não vai para o GitHub). Também aceita a variável `IA_API_KEY` no servidor.
+A chave é pedida ao iniciar (`node index.js`) e fica em `database/ia.json` (não vai para o GitHub). Também aceita a variável `IA_API_KEY` no servidor.
 Sem chave o bot funciona na mesma, só com as respostas prontas e as ensinadas.
 
 ## 4. Como vende (AIDA, mensagens curtas)
