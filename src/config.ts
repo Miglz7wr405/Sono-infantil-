@@ -8,19 +8,20 @@ export const CONFIG = {
 
   // Preço
   preco: 350,
-  precoAntigo: 900,
+  precoAntigo: 368,
   moeda: "MT",
 
   // Faixa/selo da promoção (mude o nome quando mudar a campanha).
   // Ex.: "OFERTA DE DEZEMBRO", "BLACK FRIDAY", "PROMOÇÃO DE NATAL".
   // Deixe vazio ("") para esconder a faixa.
   // Escreva só o que for verdade: sem cronómetros nem "últimas vagas" falsos.
-  promocao: "OFERTA DE DEZEMBRO",
+  promocao: "OFERTA DE BOAS-VINDAS",
 
-  // Quando a promoção acaba de verdade (hora de Moçambique, +02:00).
-  // Mostra uma contagem decrescente real nos botões. Depois desta data a contagem desaparece
-  // (lembre-se de subir o preço nessa altura). Deixe vazio ("") para não mostrar contagem.
-  promocaoTermina: "2026-12-31T23:59:59+02:00",
+  // Dias de oferta para CADA cliente, contados a partir da 1.ª vez que abre o site.
+  // Mostra uma contagem decrescente real que nunca recomeça. Quando acaba, o site passa a
+  // mostrar o precoAntigo e a mensagem do WhatsApp pede esse preço — cobre esse valor.
+  // 0 = sem oferta (mostra sempre o preço normal, sem contagem).
+  diasOferta: 8,
 
   // Vídeo de vendas (VSL). Deixe src vazio para mostrar "Vídeo em breve".
   //  - youtube: cole o ID ou o link (ex.: "https://youtu.be/abc123")

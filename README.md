@@ -12,6 +12,7 @@ Quase tudo está num só ficheiro: **`src/config.ts`**.
 |---|---|
 | Número de WhatsApp | `src/config.ts` → `whatsapp` (258 + número, sem `+`) |
 | Preço / preço riscado | `src/config.ts` → `preco`, `precoAntigo`, `moeda` |
+| Oferta de boas-vindas (dias por cliente, com contagem) | `src/config.ts` → `diasOferta` (lógica em `src/lib/oferta.ts`) |
 | Vídeo (VSL) | `src/config.ts` → `vsl: { tipo, src }` (YouTube, Vimeo ou MP4; vazio = "Vídeo em breve") |
 | Atraso do botão debaixo do vídeo | `src/config.ts` → `mostrarBotaoAposSegundos` |
 | Pixels Facebook / TikTok | `src/config.ts` → `pixelFacebook`, `pixelTikTok` |

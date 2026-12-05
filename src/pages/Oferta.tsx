@@ -5,6 +5,7 @@ import { Estrelas, Logo } from "../components/Decor";
 import { IDADES, PERFIS, isIdade, isPerfil, lerRespostas, type Idade, type Perfil } from "../lib/quiz";
 import { comprar } from "../lib/whatsapp";
 import { evento } from "../lib/track";
+import { fimOferta } from "../lib/oferta";
 
 function lerContexto(): { perfil?: Perfil; idade?: Idade } {
   const q = new URLSearchParams(window.location.search);
@@ -14,22 +15,27 @@ function lerContexto(): { perfil?: Perfil; idade?: Idade } {
   return { perfil: isPerfil(perfil) ? perfil : undefined, idade: isIdade(idade) ? idade : undefined };
 }
 
-const PRECO = `${CONFIG.preco} ${CONFIG.moeda}`;
+// Oferta desta cliente (8 dias desde a 1.ª visita; ver src/lib/oferta.ts)
+const FIM = fimOferta();
+const ATIVA = Date.now() < FIM;
+const PRECO = `${ATIVA ? CONFIG.preco : CONFIG.precoAntigo} ${CONFIG.moeda}`;
 const PRECO_ANTIGO = `${CONFIG.precoAntigo} ${CONFIG.moeda}`;
 const POUPA = CONFIG.precoAntigo - CONFIG.preco;
 const DESCONTO = Math.round((POUPA / CONFIG.precoAntigo) * 100);
+const PROMO = ATIVA && POUPA > 0 ? CONFIG.promocao : "";
 
-function faltam(ate: string) {
-  const ms = new Date(ate).getTime() - Date.now();
-  return Number.isFinite(ms) && ms > 0 ? ms : 0;
-}
+const faltam = () => Math.max(0, FIM - Date.now());
 
-/** Contagem decrescente REAL até ao fim da promoção (CONFIG.promocaoTermina). */
+/** Contagem decrescente REAL até ao fim da oferta desta cliente. Nunca recomeça. */
 function Contagem() {
-  const [ms, setMs] = useState(() => (CONFIG.promocaoTermina ? faltam(CONFIG.promocaoTermina) : 0));
+  const [ms, setMs] = useState(faltam);
   useEffect(() => {
-    if (!CONFIG.promocaoTermina) return;
-    const id = window.setInterval(() => setMs(faltam(CONFIG.promocaoTermina)), 1000);
+    if (!ATIVA) return;
+    const id = window.setInterval(() => {
+      const m = faltam();
+      setMs(m);
+      if (m <= 0) window.location.reload(); // acabou: recarrega já com o preço normal
+    }, 1000);
     return () => window.clearInterval(id);
   }, []);
   if (ms <= 0) return null;
@@ -94,22 +100,24 @@ export default function Oferta() {
         className="cta-bf cta-abanar relative block w-full rounded-[22px] p-[2px] text-left transition active:scale-[.98]"
       >
         {/* selo do desconto */}
-        <span className="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E0263C] px-4 py-1 text-[12px] font-black uppercase tracking-[.12em] text-white shadow-[0_6px_18px_-4px_rgba(224,38,60,.8)] ring-2 ring-black">
-          🔥 {CONFIG.promocao || "Oferta especial"} · -{DESCONTO}%
-        </span>
+        {PROMO && <span className="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E0263C] px-4 py-1 text-[12px] font-black uppercase tracking-[.12em] text-white shadow-[0_6px_18px_-4px_rgba(224,38,60,.8)] ring-2 ring-black">
+          🔥 {PROMO} · -{DESCONTO}%
+        </span>}
 
         <span className="relative block overflow-hidden rounded-[20px] bg-[radial-gradient(120%_90%_at_50%_0%,#2A2440_0%,#0B0A12_60%)] px-4 pb-4 pt-6">
           {/* preço */}
           <span className="relative flex items-end justify-center gap-3">
-            <span className="mb-1.5 text-base font-extrabold text-white/50 line-through decoration-[#E0263C] decoration-2">
-              {PRECO_ANTIGO}
-            </span>
+            {PROMO && (
+              <span className="mb-1.5 text-base font-extrabold text-white/50 line-through decoration-[#E0263C] decoration-2">
+                {PRECO_ANTIGO}
+              </span>
+            )}
             <span className="bg-gradient-to-b from-[#FFE9A8] to-[#F2B33D] bg-clip-text text-[2.6rem] font-black leading-none text-transparent drop-shadow-[0_2px_12px_rgba(245,196,81,.45)]">
               {PRECO}
             </span>
           </span>
           <span className="relative mt-1 block text-center text-[13px] font-extrabold uppercase tracking-wider text-[#FFD978]">
-            Poupa {POUPA} {CONFIG.moeda} · pagamento único
+            {PROMO ? `Poupa ${POUPA} ${CONFIG.moeda} · pagamento único` : "Pagamento único"}
           </span>
           <Contagem />
 
@@ -142,9 +150,9 @@ export default function Oferta() {
   return (
     <div className="min-h-screen bg-creme pb-28">
       {/* Faixa da promoção */}
-      {CONFIG.promocao && (
+      {PROMO && (
         <div className="bg-lua px-3 py-2 text-center text-[13px] font-extrabold uppercase tracking-wide text-noite">
-          🎁 {CONFIG.promocao} · <s className="opacity-60">{CONFIG.precoAntigo}</s> → {PRECO}
+          🎁 {PROMO} · <s className="opacity-60">{CONFIG.precoAntigo}</s> → {PRECO}
         </div>
       )}
 
@@ -433,9 +441,9 @@ export default function Oferta() {
         <Estrelas />
         <div className="relative mx-auto max-w-md">
           <div className="relative rounded-[28px] bg-white p-6 pt-9 text-center text-noite shadow-[0_30px_60px_-15px_rgba(0,0,0,.6)]">
-            {CONFIG.promocao && (
+            {PROMO && (
               <span className="absolute -top-4 left-1/2 w-max -translate-x-1/2 rounded-full bg-[#E8573F] px-4 py-1.5 text-[13px] font-black uppercase tracking-wide text-white shadow-lg">
-                🔥 {CONFIG.promocao}
+                🔥 {PROMO}
               </span>
             )}
             <p className="text-sm font-black uppercase tracking-widest text-lilas">Noites Tranquilas · Plano de 7 Dias</p>
@@ -454,17 +462,21 @@ export default function Oferta() {
             </ul>
 
             <div className="mt-6 border-t border-dashed border-noite/15 pt-5">
-              <p className="text-base text-noite/60">
-                Preço normal: <s className="font-bold">{PRECO_ANTIGO}</s>
-              </p>
-              <p className="mt-1 text-sm font-bold text-noite/70">{CONFIG.promocao ? "Hoje, na promoção:" : "Hoje:"}</p>
+              {PROMO && (
+                <p className="text-base text-noite/60">
+                  Preço normal: <s className="font-bold">{PRECO_ANTIGO}</s>
+                </p>
+              )}
+              <p className="mt-1 text-sm font-bold text-noite/70">{PROMO ? "Hoje, na promoção:" : "Hoje:"}</p>
               <p className="mt-1 text-[3.6rem] font-black leading-none tracking-tight text-noite">
-                {CONFIG.preco}
+                {ATIVA ? CONFIG.preco : CONFIG.precoAntigo}
                 <span className="ml-1 text-2xl">{CONFIG.moeda}</span>
               </p>
-              <span className="mt-3 inline-block rounded-full bg-[#E4F4EA] px-3 py-1 text-sm font-black text-[#23794A]">
-                Poupa {POUPA} {CONFIG.moeda} ({DESCONTO}% de desconto)
-              </span>
+              {PROMO && (
+                <span className="mt-3 inline-block rounded-full bg-[#E4F4EA] px-3 py-1 text-sm font-black text-[#23794A]">
+                  Poupa {POUPA} {CONFIG.moeda} ({DESCONTO}% de desconto)
+                </span>
+              )}
               <p className="mt-3 text-sm text-noite/60">Pagamento único · sem mensalidades</p>
             </div>
 
@@ -565,7 +577,7 @@ export default function Oferta() {
       >
         <div className="mx-auto flex max-w-md items-center gap-3">
           <div className="leading-tight text-white">
-            <p className="text-xs text-white/60 line-through">{PRECO_ANTIGO}</p>
+            {PROMO && <p className="text-xs text-white/60 line-through">{PRECO_ANTIGO}</p>}
             <p className="text-xl font-black text-lua">{PRECO}</p>
           </div>
           <button
