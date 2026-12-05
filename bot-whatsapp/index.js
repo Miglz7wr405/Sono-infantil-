@@ -50,6 +50,35 @@ let sock = null;
 const msgRetryCounterCache = new NodeCache();
 let inicioConexao = 0;
 let tentativas = 0;
+let ligado = false;
+let caiuEm = 0;
+let jaAvisouLigado = false;
+let timerReligar = null;
+
+// Religa sempre, para sempre (o bot tem de ficar 24h ligado)
+function religar(ms) {
+  if (timerReligar) return;
+  timerReligar = setTimeout(async () => {
+    timerReligar = null;
+    try {
+      if (sock) { sock.ev.removeAllListeners(); sock.end?.(undefined); }
+    } catch {}
+    try {
+      await ligar();
+    } catch (e) {
+      console.log("⚠️ Falhou a religar:", e?.message || e, "— nova tentativa em 15s");
+      religar(15000);
+    }
+  }, ms);
+}
+
+// Vigia: se ficar mais de 3 min sem ligação, força nova ligação
+setInterval(() => {
+  if (!ligado && caiuEm && Date.now() - caiuEm > 3 * 60000 && !timerReligar) {
+    console.log("🩺 Sem ligação há 3 min — a forçar nova ligação…");
+    religar(1000);
+  }
+}, 60000);
 const enviadosPeloBot = new Set(); // ids das mensagens que o próprio bot enviou
 
 // ---------------------------------------------------------------- utilidades
@@ -524,24 +553,43 @@ async function ligar() {
 
   sock.ev.on("creds.update", saveCreds);
 
+  const este = sock;
   sock.ev.on("connection.update", ({ connection, lastDisconnect }) => {
+    if (este !== sock) return; // evento de um socket antigo
     if (connection === "open") {
+      const caiuHa = caiuEm ? Math.round((Date.now() - caiuEm) / 1000) : 0;
       tentativas = 0;
+      caiuEm = 0;
+      ligado = true;
       inicioConexao = Date.now();
       console.log("✅ Conectado com sucesso via pareamento!");
-      console.log(`✅ Bot ligado como ${sock.user?.id?.split(":")[0]} — a atender no privado 🌙`);
-      avisarDono(`🤖 Bot Noites Tranquilas ligado! Já te reconheço como dono 👑 Escreve *${C.prefixo}menu* para veres os comandos.`).catch(() => {});
+      console.log(`✅ Bot ligado como ${sock.user?.id?.split(":")[0]} — a atender no privado 24h 🌙`);
+      if (!jaAvisouLigado) {
+        jaAvisouLigado = true;
+        avisarDono(`🤖 Bot Noites Tranquilas ligado! Já te reconheço como dono 👑 Escreve *${C.prefixo}menu* para veres os comandos.`).catch(() => {});
+      } else if (caiuHa > 120) {
+        avisarDono(`🔄 O bot esteve desligado ${Math.round(caiuHa / 60)} min e já voltou sozinho ✅`).catch(() => {});
+      }
     }
     if (connection === "close") {
+      ligado = false;
+      if (!caiuEm) caiuEm = Date.now();
       const code = lastDisconnect?.error?.output?.statusCode;
       if (code === DisconnectReason.loggedOut) {
-        console.log("🚪 Sessão terminada no telemóvel. Apague a pasta auth/ e inicie de novo para gerar outro código.");
+        console.log("🚪 O WhatsApp terminou a sessão (alguém removeu o aparelho em Dispositivos ligados).");
+        console.log("👉 Apague a pasta auth/ e corra node index.js para gerar outro código.");
         return;
       }
+      if (code === DisconnectReason.connectionReplaced) {
+        console.log("⚠️ Há OUTRA cópia do bot ligada com a mesma sessão (outro servidor/PC/terminal).");
+        console.log("👉 Deixe o bot ligado só num sítio. A tentar de novo em 60s…");
+        return religar(60000);
+      }
+      if (code === DisconnectReason.restartRequired) return religar(1000); // normal depois do pareamento
       tentativas++;
-      const espera = Math.min(30000, 3000 * tentativas);
-      console.log(`🔌 Ligação caiu (${code || "?"}). A religar em ${espera / 1000}s…`);
-      setTimeout(() => ligar().catch(console.error), espera);
+      const espera = Math.min(30000, 2000 * tentativas);
+      console.log(`🔌 Ligação caiu (${code || "?"}). A religar em ${espera / 1000}s… (o bot volta sozinho)`);
+      religar(espera);
     }
   });
 
@@ -578,8 +626,18 @@ const configuracao = require("./lib/configuracao");
     else console.log("⚠️ Sem dono. Depois manda do telemóvel do bot: .dono 258XXXXXXXXX");
   } else console.log(`👑 Dono: +${donoNumero()}`);
   console.log(ia.configurada() ? `🧠 IA ativa: ${C.ia.provedor} (${ia.modelo()})` : "ℹ️  IA desligada: o bot usa as respostas prontas e as ensinadas.");
-  await ligar();
+  try {
+    await ligar();
+  } catch (e) {
+    console.log("💥 Falha ao ligar:", e?.message || e, "— nova tentativa em 10s");
+    religar(10000);
+  }
+  // Alguns servidores (Render, Railway, Koyeb…) precisam de uma porta aberta para não desligarem a app
+  if (process.env.PORT) {
+    require("http").createServer((q, r) => { r.writeHead(200); r.end(ligado ? "bot ligado" : "a ligar"); }).listen(process.env.PORT);
+    console.log(`🌐 Porta ${process.env.PORT} aberta (verificação do servidor)`);
+  }
 })().catch((err) => {
   console.log("💥 Falha crítica no bot:", err?.message || err);
-  setTimeout(() => ligar().catch(() => {}), 10000);
+  religar(10000);
 });

@@ -83,8 +83,20 @@ npm run testar                  # simula 4 conversas completas
 node testar.js "serve para gémeos?"
 ```
 
-## 8. Hospedar
-Servidor Node.js 20+ sempre ligado. Arranque: `node index.js`. As pastas `auth/` e `database/` têm de ficar guardadas entre reinícios.
+## 8. Ligado 24h (mesmo contigo offline)
+O bot funciona como o WhatsApp Web: **não precisas de estar online** nem com o WhatsApp aberto. Só precisa que o **programa** continue a correr no servidor.
+
+- Se a ligação cair, o bot **religa sozinho** (para sempre) e avisa-te se esteve fora mais de 2 min.
+- Para o processo nunca morrer (fechar o terminal, erro, servidor reiniciar), liga com o **PM2**:
+```bash
+npm install
+node index.js        # 1ª vez: chave da IA + código de pareamento. Depois Ctrl+C
+npm run 24h          # liga em segundo plano, 24h, religa sozinho
+npm run logs         # ver o terminal do bot
+npm run parar        # parar
+```
+- Painel de hospedagem (Discloud, Pterodactyl, Render…): comando de arranque `node index.js` e ativa o "reiniciar automático". Se o painel pedir porta, o bot abre a `PORT` sozinho.
+- ⚠️ Liga o bot **só num sítio**. Se estiver ligado no PC e no servidor ao mesmo tempo, os dois derrubam-se um ao outro.
 
 ## Não responde? (ver o terminal)
 Cada mensagem que chega aparece no terminal assim:
