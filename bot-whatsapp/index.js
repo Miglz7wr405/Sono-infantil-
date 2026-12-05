@@ -409,7 +409,15 @@ async function processar(m, tipoUpsert) {
   // ------ dono a falar com o bot pelo número pessoal ------
   if (eDono) {
     if (texto.startsWith(C.prefixo)) return comandoDono(m, texto, jid);
-    return enviar(jid, { text: `👋 Olá, chefe! Escreve *${C.prefixo}menu* para veres os comandos.` }, { digitar: false });
+    if (!texto) return;
+    // fala normal: a IA percebe o que queres e executa o comando
+    const pedido = await cerebro.interpretarDono(texto, listaComandos, C.prefixo);
+    if (!pedido) return enviar(jid, { text: `👋 Olá, chefe! Escreve *${C.prefixo}menu* para veres os comandos.\n(Com a chave da IA ligada, podes pedir em palavras normais.)` }, { digitar: false });
+    if (pedido.comando && comandosCarregados[pedido.comando]) {
+      await enviar(jid, { text: `🤖 ${pedido.resposta || "Feito!"}\n▸ ${C.prefixo}${pedido.comando} ${pedido.args || ""}`.trim() }, { digitar: false });
+      return comandoDono(m, `${C.prefixo}${pedido.comando} ${pedido.args || ""}`.trim(), jid);
+    }
+    return enviar(jid, { text: `🤖 ${pedido.resposta || `Não percebi. Escreve ${C.prefixo}menu`}` }, { digitar: false });
   }
 
   // ------ cliente ------

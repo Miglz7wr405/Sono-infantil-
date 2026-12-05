@@ -1,6 +1,8 @@
 # 🌙 Bot Noites Tranquilas — WhatsApp (privado)
 
-Atende sozinho as clientes no privado: prende a atenção, mostra o plano, envia o vídeo, quebra objeções, envia os dados de pagamento, recebe o comprovativo, avisa-te e entrega o ebook. Recupera quem fica calada. Liga-se por **código de pareamento**, como o BotCleiton.
+Agente de IA (Gemini ou DeepSeek) que atende sozinho as clientes no privado, como um WhatsApp Business: a IA escreve cada resposta, usando o que lhe ensinas com `.ensinar` e as respostas prontas como base. Sem chave de IA, usa as respostas prontas.
+
+O bot: prende a atenção, mostra o plano, envia o vídeo, quebra objeções, envia os dados de pagamento, recebe o comprovativo, avisa-te e entrega o ebook. Recupera quem fica calada. Liga-se por **código de pareamento**, como o BotCleiton.
 
 ## 1. Ligar (igual ao BotCleiton)
 ```bash
@@ -60,6 +62,8 @@ Objeções com resposta própria: *caro / faz por 200*, *vou pensar*, *vou falar
 - `midia/depoimentos/` — copia para aqui os vídeos/fotos/áudios de **clientes reais** (com autorização). O nome do ficheiro vira a legenda. O bot nunca repete o mesmo à mesma cliente.
 
 ## 6. Comandos do dono (`.menu`)
+**Com a IA ligada podes falar normal com o bot** (do teu número de dono): *"mete o meu mpesa 841234567 em nome de Ana"*, *"manda o ebook ao 258841234567"*, *"como estão as vendas?"* — a IA percebe e executa o comando certo.
+
 Os comandos estão na pasta **`comandos/`**, um ficheiro por comando (como no BotCleiton). Para criar um novo, copia um ficheiro, muda o `comando` e o `run`, e manda `.recarregar`.
 
 Funcionam **só** do teu número de dono (pedido no `node index.js`, ou `.dono 258…`) ou do próprio telemóvel do bot. Se uma cliente escrever `.menu`, recebe o menu de cliente.

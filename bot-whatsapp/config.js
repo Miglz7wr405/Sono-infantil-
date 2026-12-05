@@ -6,7 +6,7 @@ module.exports = {
   // Teu número pessoal (dono): recebe os comprovativos e dá comandos.
   // Não precisas de mexer: o node index.js pergunta-o na 1ª vez (ou usa .dono 258…).
   // 258 + número, sem "+" nem espaços. Ex.: "258841234567"
-  dono: "2588XXXXXXXX",
+  dono: "258852236070",
 
   prefixo: ".",
 
