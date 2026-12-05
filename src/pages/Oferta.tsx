@@ -3,7 +3,8 @@ import { CONFIG, IMAGENS, TESTEMUNHOS } from "../config";
 import VSL from "../components/VSL";
 import { Estrelas, Logo } from "../components/Decor";
 import { IDADES, PERFIS, isIdade, isPerfil, lerRespostas, type Idade, type Perfil } from "../lib/quiz";
-import { comprar } from "../lib/whatsapp";
+// O botão de compra leva à página /pagamento (e-Mola / M-Pesa).
+const irParaPagamento = () => window.location.assign("/pagamento");
 import { evento } from "../lib/track";
 import { fimOferta } from "../lib/oferta";
 
@@ -95,7 +96,7 @@ export default function Oferta() {
     <div className="mt-9">
       {/* CTA estilo Black Friday: cartão preto com moldura dourada + botão dourado */}
       <button
-        onClick={() => comprar(perfilNome)}
+        onClick={irParaPagamento}
         aria-label={`${texto} — ${PRECO}`}
         className="cta-bf relative block w-full rounded-[22px] p-[2px] text-left transition active:scale-[.98]"
       >
@@ -591,7 +592,7 @@ export default function Oferta() {
           </div>
           <button
             tabIndex={mostrarBarra ? 0 : -1}
-            onClick={() => comprar(perfilNome)}
+            onClick={irParaPagamento}
             className="cta-batida cta-brilho min-h-[54px] flex-1 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-4 text-base font-black text-noite active:scale-[.98]"
           >
             SIM, QUERO JÁ! <span className="cta-seta inline-block">→</span>
