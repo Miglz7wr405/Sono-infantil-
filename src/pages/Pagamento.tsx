@@ -65,7 +65,7 @@ export default function Pagamento() {
           <Logo claro />
         </div>
 
-        <h1 className="mt-8 text-center text-[1.6rem] font-black">Escolha como pagar</h1>
+        <h1 className="mt-8 text-center text-[1.6rem] font-black">Escolha o método de pagamento</h1>
         <p className="mt-1 text-center text-[15px] font-bold text-white/60">Pagar com:</p>
 
         <div className="mt-4 space-y-3">
