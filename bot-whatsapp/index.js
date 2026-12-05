@@ -8,6 +8,7 @@ const fs = require("fs");
 const path = require("path");
 const readline = require("readline");
 const pino = require("pino");
+const NodeCache = require("node-cache");
 const {
   default: makeWASocket,
   useMultiFileAuthState,
@@ -28,6 +29,7 @@ const logger = pino({ level: "silent" });
 const DONO_JID = `${C.dono}@s.whatsapp.net`;
 
 let sock = null;
+const msgRetryCounterCache = new NodeCache();
 let inicioConexao = 0;
 let tentativas = 0;
 const enviadosPeloBot = new Set(); // ids das mensagens que o próprio bot enviou
@@ -82,6 +84,7 @@ async function enviar(jid, conteudo, { digitar = true } = {}) {
       await sock.sendPresenceUpdate("paused", jid).catch(() => {});
     }
     const r = await sock.sendMessage(jid, conteudo);
+    if (jid !== DONO_JID) console.log(`   💬 respondi: ${(conteudo.text || conteudo.caption || "[ficheiro]").split("\n")[0].slice(0, 60)}`);
     if (r?.key?.id) {
       enviadosPeloBot.add(r.key.id);
       if (enviadosPeloBot.size > 5000) enviadosPeloBot.delete(enviadosPeloBot.values().next().value);
@@ -477,18 +480,26 @@ async function atenderMidia(m, jid, tipo) {
   }
 }
 
-async function processar(m) {
+async function processar(m, tipoUpsert) {
   const jid = m.key.remoteJid;
-  if (!ePrivado(jid) || !m.message) return;
-  if (m.message.protocolMessage || m.message.reactionMessage) return;
-
-  // ignora mensagens antigas (de antes de ligar o bot)
-  const ts = Number(m.messageTimestamp || 0) * 1000;
-  if (ts && ts < inicioConexao - 5000) return;
+  if (!ePrivado(jid)) return;
+  const numero = numeroDe(m.key);
+  if (!m.message) {
+    if (!m.key.fromMe && m.messageStubType) console.log(`⚠️ Mensagem de ${numero} chegou encriptada (o WhatsApp ainda está a sincronizar). Manda outra mensagem daqui a 1 minuto.`);
+    return;
+  }
+  if (m.message.protocolMessage || m.message.reactionMessage || m.message.senderKeyDistributionMessage && Object.keys(m.message).length === 1) return;
 
   const texto = textoDe(m);
   const tipo = tipoDe(m);
-  const numero = numeroDe(m.key);
+
+  // ignora mensagens antigas (de antes de ligar o bot)
+  const t = m.messageTimestamp;
+  const ts = Number(t?.low ?? t?.toNumber?.() ?? t ?? 0) * 1000;
+  if (tipoUpsert === "append" && ts && ts < inicioConexao - 2 * 60000) return;
+  if (ts && ts < inicioConexao - 10 * 60000) return;
+
+  if (!m.key.fromMe) console.log(`📩 ${m.pushName || ""} (${numero}): ${texto || "[" + tipo + "]"}`);
   const eDono = !m.key.fromMe && numero === C.dono;
 
   // ------ mensagens enviadas a partir do telemóvel do bot ------
@@ -511,8 +522,8 @@ async function processar(m) {
   db.atualizarCliente(jid, { numero, nome: m.pushName || c.nome, ultimaCliente: Date.now(), seguimentos: 0 });
   if (texto) db.addHistorico(jid, "cliente", texto);
 
-  if (!db.ajustes().botLigado) return;
-  if (c.pausaAte && Date.now() < c.pausaAte) return;
+  if (!db.ajustes().botLigado) return console.log("   ⏸️ bot desligado (.bot on para ligar)");
+  if (c.pausaAte && Date.now() < c.pausaAte) return console.log("   ⏸️ conversa em pausa (respondeste à mão). .retomar para voltar");
   if (c.estado === "parou" && !/^(ola|oi|bom dia|boa tarde|boa noite)/.test(cerebro.normalizar(texto))) return;
   if (c.estado === "parou") db.atualizarCliente(jid, { estado: "novo" });
 
@@ -583,6 +594,7 @@ async function ligar() {
   const { state, saveCreds } = await useMultiFileAuthState(path.join(__dirname, "auth"));
   const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
 
+  // mesma configuração de sessão do BotCleiton
   sock = makeWASocket({
     version,
     auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, logger) },
@@ -591,6 +603,16 @@ async function ligar() {
     browser: Browsers.macOS("Chrome"),
     markOnlineOnConnect: false,
     syncFullHistory: false,
+    connectTimeoutMs: 60000,
+    keepAliveIntervalMs: 30000,
+    emitOwnEvents: false,
+    retryRequestDelayMs: 2000,
+    maxRetries: 3,
+    fireInitQueries: false,
+    generateHighQualityLinkPreview: false,
+    getMessage: async () => undefined,
+    shouldSyncHistoryMessage: () => false,
+    msgRetryCounterCache,
   });
 
   if (!state.creds.registered) {
@@ -622,7 +644,7 @@ async function ligar() {
 
   sock.ev.on("messages.upsert", ({ messages, type }) => {
     if (type !== "notify" && type !== "append") return;
-    for (const m of messages) processar(m).catch((e) => console.log("⚠️", e?.message || e));
+    for (const m of messages) processar(m, type).catch((e) => console.log("⚠️ Erro ao tratar mensagem:", e?.message || e));
   });
 }
 

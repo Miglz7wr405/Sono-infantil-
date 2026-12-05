@@ -75,3 +75,14 @@ node testar.js "serve para gémeos?"
 
 ## 8. Hospedar
 Servidor Node.js 20+ sempre ligado. Arranque: `npm start`. As pastas `auth/` e `database/` têm de ficar guardadas entre reinícios.
+
+## Não responde? (ver o terminal)
+Cada mensagem que chega aparece no terminal assim:
+```
+📩 Ana (258841234567): Olá
+   💬 respondi: Olá, Ana! 👋💛
+```
+- **Não aparece nada** → a mensagem não chegou ao bot: confirma que mandaste para o número do bot, de OUTRO número (não do próprio bot), e que diz `✅ Conectado com sucesso`. Se não, apaga a pasta `auth/` e liga de novo.
+- `⚠️ … chegou encriptada` → normal nos primeiros minutos depois de ligar; manda outra mensagem.
+- `⏸️ bot desligado` → manda `.bot on`. `⏸️ conversa em pausa` → manda `.retomar`.
+- Se mandas do número que puseste em `dono`, o bot trata-te como chefe (responde "Olá, chefe!"), não como cliente.
