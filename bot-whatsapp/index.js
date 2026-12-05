@@ -21,6 +21,7 @@ const {
 const C = require("./config");
 const db = require("./lib/db");
 const cerebro = require("./lib/cerebro");
+const comprovativo = require("./lib/comprovativo");
 const { SEGUIMENTOS, menuCliente } = require("./lib/respostas");
 
 const logger = pino({ level: "silent" });
@@ -180,20 +181,9 @@ async function entregar(jidCliente) {
   if (!fs.existsSync(ficheiro)) {
     return `❌ Não encontrei o ebook em ${C.produto.ficheiroEbook}. Coloca o PDF nessa pasta (ou muda o caminho no config.js).`;
   }
-  await enviar(jidCliente, {
-    text: [
-      `🎉 *Pagamento confirmado!* Obrigada, mamã 💛`,
-      ``,
-      `Aqui está o seu guia *${C.produto.nome}* 👇`,
-      ``,
-      `📌 *Como começar:*`,
-      `1️⃣ Leia primeiro "Porque é que o bebé acorda" e "A tabela do sono"`,
-      `2️⃣ Hoje à noite comece o *Dia 1* — só observar e anotar no Diário do Sono`,
-      `3️⃣ Siga um dia de cada vez. Se um dia correr mal, repita-o 🙏`,
-    ].join("\n"),
-  });
-  await enviar(jidCliente, { document: fs.readFileSync(ficheiro), mimetype: "application/pdf", fileName: path.basename(ficheiro) }, { digitar: false });
-  await enviar(jidCliente, { text: `Qualquer dúvida durante os 7 dias, escreva-me aqui. Estou consigo! 🌙😴` });
+  await enviar(jidCliente, { text: `🎉 *Pagamento confirmado!* Obrigada, mamã 💛\nAqui está o seu guia 👇` });
+  await enviar(jidCliente, { document: lerMidia(ficheiro), mimetype: "application/pdf", fileName: "Noites Tranquilas - Plano de 7 Dias.pdf" }, { digitar: false });
+  await enviar(jidCliente, { text: `📌 *Hoje à noite:* comece pelo *Dia 1* — só observar e anotar.\n💬 Qualquer dúvida nos 7 dias, escreva-me aqui 🌙` });
   db.atualizarCliente(jidCliente, { estado: "cliente", entregueEm: Date.now() });
   return `✅ Guia entregue a ${c.numero || jidCliente}.`;
 }
@@ -413,24 +403,48 @@ async function atenderTexto(jid, texto) {
   }
 }
 
+// ---------------------------------------------------------------- comprovativo → entrega automática
+async function atenderComprovativo(m, jid, { texto, buffer, mime, semLeitura }) {
+  const c = db.cliente(jid);
+  db.atualizarCliente(jid, { estado: "comprovativo", aguarda: null });
+  await enviar(jid, { text: `📩 *Comprovativo recebido!* 🙏\n⏳ Um momento, mamã…` });
+
+  let analise;
+  if (!C.entregaAutomatica) analise = { entregar: false, motivo: "entrega automática desligada" };
+  else if (semLeitura) analise = { entregar: true, motivo: "ficheiro não lido automaticamente — confere tu", lido: false, chave: null };
+  else analise = await comprovativo.analisar({ texto, buffer, mime });
+
+  const donoOk = C.dono && !C.dono.includes("X");
+  if (donoOk) await sock.sendMessage(DONO_JID, { forward: m }).catch(() => {});
+
+  if (analise.entregar) {
+    const r = await entregar(jid);
+    if (r.startsWith("✅")) {
+      comprovativo.marcarUsado(analise.chave);
+      await avisarDono(`💰 *VENDA!* Guia entregue automaticamente\n📱 wa.me/${c.numero}\n🔎 ${analise.motivo}\n\n${analise.lido === false ? "⚠️ Confere o comprovativo acima no M-Pesa/e-Mola." : "Confere no M-Pesa/e-Mola quando puderes."}`);
+    } else {
+      await enviarVarias(jid, [`⏳ Estamos só a confirmar, mamã — o guia chega aqui em instantes 💛`]);
+      await avisarDono(`⚠️ *Não consegui entregar sozinho*\n📱 wa.me/${c.numero}\n${r}`);
+    }
+    return;
+  }
+
+  await enviarVarias(jid, [`⏳ Estamos a confirmar o seu pagamento, mamã.\n📩 O guia chega *aqui* em instantes 💛`]);
+  await avisarDono(`🧾 *COMPROVATIVO PARA CONFERIR*\n📱 wa.me/${c.numero}\n❗ ${analise.motivo}\n\nSe estiver certo, responde:\n${C.prefixo}entregar ${c.numero}`);
+}
+
 async function atenderMidia(m, jid, tipo) {
   const c = db.cliente(jid);
   if (tipo === "imagem" || tipo === "documento") {
-    // muito provavelmente um comprovativo
-    db.atualizarCliente(jid, { estado: c.estado === "cliente" ? "cliente" : "comprovativo" });
-    if (c.estado === "cliente") return enviarVarias(jid, [`Recebido, mamã! 💛 Se tiver alguma dúvida sobre o plano, escreva-me aqui.`]);
-    await enviarVarias(jid, [
-      [
-        `📸 *Comprovativo recebido!* 🙏💛`,
-        `⏳ A confirmar o pagamento…`,
-        `📩 O guia chega *aqui* em instantes.`,
-      ].join("\n"),
-    ]);
-    if (C.dono && !C.dono.includes("X")) {
-      await sock.sendMessage(DONO_JID, { forward: m }).catch(() => {});
-      await avisarDono(`🧾 *NOVO COMPROVATIVO*\n📱 wa.me/${c.numero}\n\nConfirma no M-Pesa/e-Mola e responde:\n${C.prefixo}entregar ${c.numero}`);
-    }
-    return;
+    if (c.estado === "cliente") return enviarVarias(jid, [`Recebido, mamã! 💛 Qualquer dúvida sobre o plano, escreva-me aqui 🌙`]);
+    let buffer = null, mime = null;
+    try {
+      buffer = await downloadMediaMessage(m, "buffer", {}, { logger, reuploadRequest: sock.updateMediaMessage });
+      const inner = m.message.ephemeralMessage?.message || m.message;
+      mime = inner.imageMessage?.mimetype || inner.documentMessage?.mimetype || "image/jpeg";
+      if (!/^image\//.test(mime)) buffer = mime === "application/pdf" ? buffer : null;
+    } catch {}
+    return atenderComprovativo(m, jid, { buffer: buffer && /^image\//.test(mime) ? buffer : null, mime, semLeitura: !buffer || !/^image\//.test(mime) });
   }
   if (tipo === "audio") {
     return enviarVarias(jid, [`🎧 Mamã, por aqui não consigo ouvir áudios 🙏\nPode escrever a sua dúvida?`, menuCliente()]);
@@ -481,6 +495,7 @@ async function processar(m) {
 
   if (tipo !== "texto" && tipo !== "sticker") return naFila(jid, () => atenderMidia(m, jid, tipo));
   if (!texto) return;
+  if (c.estado !== "cliente" && comprovativo.pareceComprovativoTexto(texto)) return naFila(jid, () => atenderComprovativo(m, jid, { texto }));
   agendarResposta(jid, texto);
 }
 

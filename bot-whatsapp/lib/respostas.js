@@ -30,7 +30,7 @@ const blocoPagamento = () =>
     `📲 *e-Mola:* ${C.pagamento.emola.numero}`,
     `👤 ${C.pagamento.emola.nome}`,
     ``,
-    `📸 Depois envie o *print do comprovativo* aqui.`,
+    `📩 Depois de pagar, envie o *comprovativo* aqui.`,
   ].join("\n");
 
 const precoCurto = () => `${promo}\n~${antigo}~ ➜ *${preco}* 🔥`;
@@ -190,15 +190,14 @@ const INTENCOES = [
   {
     id: "comprar",
     chaves: ["quero comprar", "quero", "comprar", "como pago", "como pagar", "pagar", "pagamento", "mpesa", "m pesa", "emola", "e mola", "numero para pagar", "aceito", "bora", "vamos", "manda os dados", "envia os dados", "dados", "quero o plano", "quero o guia", "quero o ebook", "fechado", "pode mandar"],
-    msgs: () => [`Perfeito, mamã! 🥳`, blocoPagamento(), `📩 O guia chega logo a seguir.\nE começa *hoje à noite* 🌙`],
+    msgs: () => [`Perfeito, mamã! 🥳`, blocoPagamento(), `⚡ Assim que enviar o comprovativo, o guia chega *na hora*.\nE começa *hoje à noite* 🌙`],
     estado: "aguardando_pagamento",
   },
   {
     id: "comprovativo",
     chaves: ["paguei", "ja paguei", "pago", "transferi", "enviei", "fiz o pagamento", "comprovativo", "ja enviei", "ja transferi", "esta pago", "ja mandei"],
-    msgs: () => [`Recebido! 🙏💛\n⏳ Estamos a confirmar o pagamento.\n📩 O guia chega *aqui* em instantes.`, `Se ainda não enviou, mande o *print do comprovativo* 📸`],
-    estado: "comprovativo",
-    avisarDono: true,
+    msgs: () => [`Obrigada, mamã! 🙏💛\nPara receber o guia agora, envie aqui o *comprovativo* do pagamento 📩`],
+    estado: "aguardando_pagamento",
   },
 
   // ---------------------------------------------------------------- OUTROS

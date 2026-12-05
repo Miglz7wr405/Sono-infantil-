@@ -16,6 +16,12 @@ module.exports = {
     emola: { numero: "86XXXXXXX", nome: "NOME DO TITULAR" },
   },
 
+  // Entrega automática do ebook quando a cliente envia o comprovativo.
+  // O bot confere o que conseguir (valor, o teu número, comprovativo repetido
+  // e, com o Gemini ligado, lê a imagem). Se algo não bater certo, NÃO entrega
+  // e manda-te o comprovativo para confirmares com .entregar
+  entregaAutomatica: true,
+
   // ----------------------------------------------------------- PRODUTO
   produto: {
     nome: "Noites Tranquilas — Plano de 7 Dias",

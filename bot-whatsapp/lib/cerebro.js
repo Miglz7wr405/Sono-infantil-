@@ -133,7 +133,7 @@ PRODUTO
 - Conteúdo: Plano de 7 Dias (1 observar e anotar · 2 fixar a hora de dormir · 3 ritual · 4 deitar sonolento · 5 tirar a ajuda aos poucos · 6 o que fazer nos acordares · 7 rever e ajustar), tabela do sono por idade, ritual de 5 passos, como tirar o colo/mamar para adormecer, 7 erros que fazem acordar mais, o que fazer às 3 da manhã, sono seguro. Bónus: Diário do Sono e ruído branco/canções.
 - Método gradual e com carinho, SEM deixar o bebé a chorar sozinho.
 - Preço: ${P.preco} ${P.moeda} (era ${P.precoAntigo} ${P.moeda})${P.promocao ? " — " + P.promocao : ""}. Pagamento único, é seu para sempre.
-- Pagamento por M-Pesa ou e-Mola; a cliente envia o print do comprovativo aqui.
+- Pagamento por M-Pesa ou e-Mola; a cliente envia o comprovativo aqui e recebe o guia na hora, automaticamente.
 - Garantia de ${P.garantiaDias} dias: se seguir o plano e não ajudar, devolvemos o dinheiro.
 ${C.provaSocial ? `- Prova social (verdadeira): ${C.provaSocial}\n` : ""}
 RESPOSTAS DO DONO (usa como verdade):
