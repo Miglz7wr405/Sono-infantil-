@@ -11,7 +11,6 @@ const FICHEIRO = path.join(__dirname, "..", "database", "ia.json");
 const PROVEDORES = [
   { id: "gemini", nome: "Gemini (Google)", dica: "recomendado, grátis", link: "https://aistudio.google.com/apikey" },
   { id: "deepseek", nome: "DeepSeek", dica: "muito barato", link: "https://platform.deepseek.com/api_keys" },
-  { id: "groq", nome: "Groq", dica: "grátis, mais simples", link: "https://console.groq.com/keys" },
 ];
 
 function perguntar(texto) {
@@ -61,7 +60,7 @@ async function ecraIA({ forcar = false } = {}) {
     "",
     "Enter sem escrever nada = Gemini",
   ]);
-  const escolha = await perguntar("👉 Escolha 1, 2 ou 3: ");
+  const escolha = await perguntar("👉 Escolha 1 ou 2: ");
   const p = PROVEDORES[Number(escolha) - 1] || PROVEDORES[0];
   console.log(`\n✔ ${p.nome}. Crie a chave em: ${p.link}`);
 

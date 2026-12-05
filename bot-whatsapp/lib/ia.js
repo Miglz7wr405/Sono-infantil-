@@ -1,10 +1,9 @@
-// Ligação à IA (Gemini, DeepSeek ou Groq) — todas usam a API compatível com OpenAI
+// Ligação à IA (Gemini ou DeepSeek) — ambas usam a API compatível com OpenAI
 const C = require("../config");
 
 const PROVEDORES = {
   gemini: { baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/", modelo: "gemini-2.5-flash" },
   deepseek: { baseURL: "https://api.deepseek.com", modelo: "deepseek-chat" },
-  groq: { baseURL: "https://api.groq.com/openai/v1", modelo: "llama-3.3-70b-versatile" },
 };
 
 let cliente = null;

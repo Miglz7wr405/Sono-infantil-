@@ -2,7 +2,7 @@
 //   0) resposta esperada (ex.: "SIM" depois de "envio os dados?")
 //   1) respostas ensinadas pelo dono (.ensinar)
 //   2) respostas prontas (lib/respostas.js)
-//   3) IA (Gemini / DeepSeek / Groq) com as regras de venda
+//   3) IA (Gemini / DeepSeek) com as regras de venda
 //   4) menu
 const C = require("../config");
 const db = require("./db");

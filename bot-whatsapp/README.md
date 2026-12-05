@@ -8,7 +8,7 @@ npm install
 npm start
 ```
 Aparecem 2 ecrãs:
-1. **Chave da IA** — escolhe 1 (Gemini), 2 (DeepSeek) ou 3 (Groq) e cola a chave. O bot testa-a e guarda-a (não volta a pedir). Enter = sem IA.
+1. **Chave da IA** — escolhe 1 (Gemini) ou 2 (DeepSeek) e cola a chave. O bot testa-a e guarda-a (não volta a pedir). Enter = sem IA.
 2. **Número do bot** — escreve o número (ex.: `258841234567`) → aparece o **código** → no telemóvel: *Dispositivos ligados › Ligar com número de telefone* → escreve o código. Pronto.
 
 Para trocar a chave depois: `npm run configurar`.
@@ -26,7 +26,6 @@ Para trocar a chave depois: `npm run configurar`.
 |---|---|---|---|
 | **Gemini 2.5 Flash** ⭐ recomendado | Excelente, natural | Grátis para começar | aistudio.google.com/apikey |
 | DeepSeek | Muito boa | Muito barato (pago) | platform.deepseek.com/api_keys |
-| Groq | Boa | Grátis com limites | console.groq.com/keys |
 
 A chave é pedida no ecrã do `npm start` e fica em `database/ia.json` (não vai para o GitHub). Também aceita a variável `IA_API_KEY` no servidor.
 Sem chave o bot funciona na mesma, só com as respostas prontas e as ensinadas.
