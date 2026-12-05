@@ -180,7 +180,7 @@ async function entregar(jidCliente) {
   if (!fs.existsSync(ficheiro)) {
     return `❌ Não encontrei o ebook em ${C.produto.ficheiroEbook}. Coloca o PDF nessa pasta (ou muda o caminho no config.js).`;
   }
-  await enviar(jidCliente, { text: `🎉 *Pagamento confirmado!* Obrigada, mamã 💛\nAqui está o seu guia 👇` });
+  await enviar(jidCliente, { text: `✅ *Pagamento verificado, está tudo ok!* 🎉\nObrigada, mamã 💛 Aqui está o seu guia 👇` });
   await enviar(jidCliente, { document: lerMidia(ficheiro), mimetype: "application/pdf", fileName: "Noites Tranquilas - Plano de 7 Dias.pdf" }, { digitar: false });
   await enviar(jidCliente, { text: `📌 *Hoje à noite:* comece pelo *Dia 1* — só observar e anotar.\n💬 Qualquer dúvida nos 7 dias, escreva-me aqui 🌙` });
   db.atualizarCliente(jidCliente, { estado: "cliente", entregueEm: Date.now() });
@@ -430,7 +430,7 @@ async function atenderTexto(jid, texto) {
 async function atenderComprovativo(m, jid, { texto, buffer, mime, semLeitura }) {
   const c = db.cliente(jid);
   db.atualizarCliente(jid, { estado: "comprovativo", aguarda: null });
-  await enviar(jid, { text: `📩 *Comprovativo recebido!* 🙏\n⏳ Um momento, mamã…` });
+  await enviar(jid, { text: `📩 *Comprovativo recebido!* 🙏\n⏳ Aguarde um momento, estamos a *verificar* o seu pagamento.\n✅ Assim que estiver tudo ok, enviamos o seu guia *aqui* 💛` });
 
   let analise;
   if (!C.entregaAutomatica) analise = { entregar: false, motivo: "entrega automática desligada" };
@@ -452,8 +452,7 @@ async function atenderComprovativo(m, jid, { texto, buffer, mime, semLeitura }) 
     return;
   }
 
-  await enviarVarias(jid, [`⏳ Estamos a confirmar o seu pagamento, mamã.\n📩 O guia chega *aqui* em instantes 💛`]);
-  await avisarDono(`🧾 *COMPROVATIVO PARA CONFERIR*\n📱 wa.me/${c.numero}\n❗ ${analise.motivo}\n\nSe estiver certo, responde:\n${C.prefixo}entregar ${c.numero}`);
+  await avisarDono(`🧾 *COMPROVATIVO PARA VERIFICAR*\n📱 wa.me/${c.numero}\n${C.entregaAutomatica ? `❗ ${analise.motivo}\n` : ""}\nConfere no M-Pesa/e-Mola. Se estiver tudo ok, responde:\n${C.prefixo}entregar ${c.numero}`);
 }
 
 async function atenderMidia(m, jid, tipo) {

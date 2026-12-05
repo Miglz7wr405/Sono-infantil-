@@ -191,14 +191,18 @@ const INTENCOES = [
   {
     id: "comprar",
     chaves: ["quero comprar", "quero", "comprar", "como pago", "como pagar", "pagar", "pagamento", "mpesa", "m pesa", "emola", "e mola", "numero para pagar", "aceito", "bora", "vamos", "manda os dados", "envia os dados", "dados", "quero o plano", "quero o guia", "quero o ebook", "fechado", "pode mandar"],
-    msgs: () => [`Perfeito, mamã! 🥳`, blocoPagamento(), `⚡ Assim que enviar o comprovativo, o guia chega *na hora*.\nE começa *hoje à noite* 🌙`],
+    msgs: () => [`Perfeito, mamã! 🥳`, blocoPagamento(), `⚡ Assim que confirmarmos o pagamento, o guia chega *aqui*.\nE começa *hoje à noite* 🌙`],
     estado: "aguardando_pagamento",
   },
   {
     id: "comprovativo",
-    chaves: ["paguei", "ja paguei", "pago", "transferi", "enviei", "fiz o pagamento", "comprovativo", "ja enviei", "ja transferi", "esta pago", "ja mandei"],
-    msgs: () => [`Obrigada, mamã! 🙏💛\nPara receber o guia agora, envie aqui o *comprovativo* do pagamento 📩`],
+    chaves: ["paguei", "ja paguei", "pago", "transferi", "enviei", "fiz o pagamento", "comprovativo", "ja enviei", "ja transferi", "esta pago", "ja mandei", "fiz a transferencia", "ja fiz a transferencia", "ja fiz o pagamento", "transferencia feita", "ja depositei"],
+    msgs: () => [
+      `Obrigada, mamã! 🙏💛\n⏳ Aguarde um momento, estamos a *verificar* o seu pagamento.`,
+      `📩 Se ainda não enviou, mande aqui o *comprovativo* — ajuda a confirmar mais rápido.\n✅ Assim que estiver tudo ok, enviamos o seu guia *aqui* 💛`,
+    ],
     estado: "aguardando_pagamento",
+    avisarDono: true,
   },
 
   // ---------------------------------------------------------------- OUTROS

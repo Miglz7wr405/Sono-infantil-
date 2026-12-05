@@ -16,11 +16,13 @@ module.exports = {
     emola: { numero: "867272348", nome: "Maria" },
   },
 
-  // Entrega automática do ebook quando a cliente envia o comprovativo.
-  // O bot confere o que conseguir (valor, o teu número, comprovativo repetido
-  // e, com o Gemini ligado, lê a imagem). Se algo não bater certo, NÃO entrega
-  // e manda-te o comprovativo para confirmares com .entregar
-  entregaAutomatica: true,
+  // Entrega do ebook:
+  //  false (recomendado) → a cliente recebe "aguarde, estamos a verificar";
+  //    tu confirmas no M-Pesa/e-Mola e respondes .entregar <número>
+  //    (ou respondes à mensagem do comprovativo com .entregar). Aí o bot
+  //    manda "está tudo ok" + o ebook.
+  //  true → o bot tenta conferir e entregar sozinho.
+  entregaAutomatica: false,
 
   // ----------------------------------------------------------- PRODUTO
   produto: {

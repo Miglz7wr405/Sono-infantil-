@@ -34,17 +34,15 @@ Sem chave o bot funciona na mesma, só com as respostas prontas e as ensinadas.
 1. **Atenção:** "Olá! O seu bebé acorda quantas vezes por noite? 1️⃣ 2️⃣ 3️⃣"
 2. **Interesse:** "5 ou mais… a culpa não é sua — ele só ainda não sabe voltar a dormir sozinho."
 3. **Desejo:** o que vem no guia + vídeo de 50 s + preço ~900~ ➜ 219 MT
-4. **Ação:** "Responda *QUERO*" → dados M-Pesa/e-Mola → a cliente envia o **comprovativo** → o bot **entrega o ebook sozinho, na hora**
+4. **Ação:** "Responda *QUERO*" → dados M-Pesa/e-Mola → a cliente envia o **comprovativo** → "aguarde, estamos a verificar" → tu confirmas → o bot envia "está tudo ok" + o ebook
 
-### Entrega automática (`entregaAutomatica: true`)
-Quando a cliente envia o comprovativo (mensagem de confirmação colada, foto ou PDF), o bot confere antes de entregar:
-- o **valor** é pelo menos o preço;
-- o pagamento foi para o **teu número ou nome** de M-Pesa/e-Mola;
-- o **mesmo comprovativo** não foi usado antes;
-- com o **Gemini** ligado, lê a foto do comprovativo (sem Gemini, a foto é aceite e recebes um aviso para conferires).
+### Verificação do pagamento (padrão)
+1. A cliente diz "já fiz a transferência" ou envia o comprovativo → o bot responde: *⏳ Aguarde um momento, estamos a verificar o seu pagamento…*
+2. Tu recebes no teu número o comprovativo + o comando pronto.
+3. Confirmas no M-Pesa/e-Mola e respondes `.entregar 2588…` (ou respondes à mensagem com `.entregar`).
+4. O bot manda à cliente *✅ Pagamento verificado, está tudo ok!* + o ebook + a dica do Dia 1.
 
-Se tudo bater certo → envia o ebook e manda-te "💰 VENDA!" com o comprovativo.
-Se algo não bater → diz à cliente "estamos a confirmar" e manda-te o motivo + o comando `.entregar 2588…`.
+> Se um dia quiseres que entregue sozinho: `entregaAutomatica: true` no `config.js` (confere valor, número e comprovativo repetido).
 
 Objeções com resposta própria: *caro / faz por 200*, *vou pensar*, *vou falar com o marido* (envia o vídeo para ele), *é golpe?*, *não tenho dinheiro agora*, *vai chorar?*, *funciona?*, *idade*, *bebé doente* (manda ao pediatra). Tudo o resto vai para a IA, com as mesmas regras.
 
