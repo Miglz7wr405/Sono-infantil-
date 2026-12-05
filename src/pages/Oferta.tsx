@@ -122,7 +122,7 @@ export default function Oferta() {
           </span>
           <span className="relative mt-2.5 flex items-center justify-center gap-1.5 text-center text-[13.5px] font-extrabold text-white">
             <span className="cta-mao text-lg" aria-hidden>👆</span>
-            Toque e receba já no WhatsApp
+            Toque aqui e receba o plano imediatamente
           </span>
           <span className="relative mt-0.5 block text-center text-[12px] font-bold text-white/55">
             Pague com M-Pesa ou e-Mola
