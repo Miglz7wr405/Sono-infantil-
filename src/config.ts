@@ -28,6 +28,9 @@ export const CONFIG = {
   // mostrar o precoAntigo e a mensagem do WhatsApp pede esse preço — cobre esse valor.
   // 0 = sem oferta (mostra sempre o preço normal, sem contagem).
   diasOferta: 12,
+  // Na página /pagamento: a cliente tem X minutos para pagar a 219. Conta a partir da 1.ª vez
+  // que abre essa página e nunca recomeça; quando acaba, a oferta desta cliente termina (preço normal).
+  minutosPagamento: 14,
 
   // Vídeo de vendas (VSL). Deixe src vazio para mostrar "Vídeo em breve".
   //  - youtube: cole o ID ou o link (ex.: "https://youtu.be/abc123")

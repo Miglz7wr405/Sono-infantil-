@@ -5,7 +5,9 @@ import { CONFIG } from "../config";
 // A contagem nunca recomeça: quando acaba, passa a mostrar (e a pedir no WhatsApp) o preço normal.
 
 const CHAVE = "nt_oferta_inicio";
+const CHAVE_PAG = "nt_pagamento_inicio";
 const DIA = 24 * 60 * 60 * 1000;
+const MIN = 60 * 1000;
 
 function lerInicio(): number {
   const agora = Date.now();
@@ -19,10 +21,31 @@ function lerInicio(): number {
   return agora;
 }
 
-/** Momento (ms) em que a oferta desta cliente acaba. 0 = sem oferta. */
+/** Marca a 1.ª abertura da página de pagamento (só a primeira; nunca recomeça). */
+export function iniciarPrazoPagamento(): void {
+  try {
+    if (!Number(localStorage.getItem(CHAVE_PAG))) localStorage.setItem(CHAVE_PAG, String(Date.now()));
+  } catch {
+    /* modo privado: sem prazo guardado */
+  }
+}
+
+function fimPrazoPagamento(): number {
+  if (!CONFIG.minutosPagamento || CONFIG.minutosPagamento <= 0) return Infinity;
+  try {
+    const v = Number(localStorage.getItem(CHAVE_PAG));
+    if (Number.isFinite(v) && v > 0) return v + CONFIG.minutosPagamento * MIN;
+  } catch {
+    /* ignora */
+  }
+  return Infinity;
+}
+
+/** Momento (ms) em que a oferta desta cliente acaba: o que vier primeiro entre os
+ *  dias da oferta e os minutos da página de pagamento. 0 = sem oferta. */
 export function fimOferta(): number {
   if (!CONFIG.diasOferta || CONFIG.diasOferta <= 0) return 0;
-  return lerInicio() + CONFIG.diasOferta * DIA;
+  return Math.min(lerInicio() + CONFIG.diasOferta * DIA, fimPrazoPagamento());
 }
 
 export function ofertaAtiva(): boolean {
