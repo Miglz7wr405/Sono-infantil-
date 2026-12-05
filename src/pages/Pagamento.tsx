@@ -12,20 +12,16 @@ function irPara(url: string) {
   window.setTimeout(() => (window.location.href = url), 250);
 }
 
-// Ícones simples nas cores de cada carteira. Para usar os logótipos oficiais,
-// ponha as imagens em public/imagens/emola.png e public/imagens/mpesa.png e troque aqui por <img>.
-function IconeEmola() {
+// Logótipos oficiais (public/imagens/emola.png e mpesa.png).
+function Icone({ src, alt }: { src: string; alt: string }) {
   return (
-    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#FF9A3D] to-[#E86A12] text-[1.6rem] font-black italic leading-none text-white shadow-inner">
-      e
-    </span>
-  );
-}
-function IconeMpesa() {
-  return (
-    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#F0453A] to-[#C21D14] text-[1.6rem] font-black leading-none text-white shadow-inner">
-      M
-    </span>
+    <img
+      src={src}
+      alt={alt}
+      width={56}
+      height={56}
+      className="h-14 w-14 shrink-0 rounded-xl bg-white object-contain ring-1 ring-black/10"
+    />
   );
 }
 
@@ -73,8 +69,8 @@ export default function Pagamento() {
         <p className="mt-1 text-center text-[15px] font-bold text-white/60">Pagar com:</p>
 
         <div className="mt-4 space-y-3">
-          <Metodo nome="e-Mola" url={CONFIG.pagamento.emola} icone={<IconeEmola />} />
-          <Metodo nome="M-Pesa" url={CONFIG.pagamento.mpesa} icone={<IconeMpesa />} atraso=".65s" />
+          <Metodo nome="e-Mola" url={CONFIG.pagamento.emola} icone={<Icone src="/imagens/emola.png" alt="e-Mola" />} />
+          <Metodo nome="M-Pesa" url={CONFIG.pagamento.mpesa} icone={<Icone src="/imagens/mpesa.png" alt="M-Pesa" />} atraso=".65s" />
         </div>
       </div>
     </div>
