@@ -122,14 +122,19 @@ export default function Oferta() {
           <Contagem />
 
           {/* botão */}
-          <span className="cta-brilho relative mt-3.5 flex min-h-[62px] items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFE08A] via-[#F5C451] to-[#E2A22E] px-4 text-black shadow-[inset_0_-3px_0_rgba(0,0,0,.18),inset_0_2px_0_rgba(255,255,255,.6)]">
+          <span className="relative mt-3.5 block">
+          <span className="cta-batida cta-brilho relative flex min-h-[62px] items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFE08A] via-[#F5C451] to-[#E2A22E] px-4 text-black shadow-[inset_0_-3px_0_rgba(0,0,0,.18),inset_0_2px_0_rgba(255,255,255,.6)]">
             <span className="text-center text-[1.12rem] font-black uppercase leading-tight tracking-wide">{texto}</span>
             <svg viewBox="0 0 24 24" className="cta-seta h-6 w-6 shrink-0 fill-none stroke-black stroke-[3]" aria-hidden>
               <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <span className="relative mt-2.5 flex items-center justify-center gap-1.5 text-center text-[13.5px] font-extrabold text-white">
-            <span className="cta-mao text-lg" aria-hidden>👆</span>
+            {/* dedo a tocar no botão */}
+            <span className="cta-dedo pointer-events-none absolute -bottom-8 right-4 z-10 text-[2.1rem] drop-shadow-[0_4px_6px_rgba(0,0,0,.6)]" aria-hidden>
+              👆
+            </span>
+          </span>
+          <span className="relative mt-7 flex items-center justify-center gap-1.5 text-center text-[13.5px] font-extrabold text-white">
             Toque aqui e receba o plano imediatamente
           </span>
           <span className="relative mt-0.5 block text-center text-[12px] font-bold text-white/55">
@@ -583,7 +588,7 @@ export default function Oferta() {
           <button
             tabIndex={mostrarBarra ? 0 : -1}
             onClick={() => comprar(perfilNome)}
-            className="cta-brilho min-h-[54px] flex-1 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-4 text-base font-black text-noite active:scale-[.98]"
+            className="cta-batida cta-brilho min-h-[54px] flex-1 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-4 text-base font-black text-noite active:scale-[.98]"
           >
             SIM, QUERO JÁ! <span className="cta-seta inline-block">→</span>
           </button>

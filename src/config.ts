@@ -7,8 +7,8 @@ export const CONFIG = {
   whatsapp: "2588XXXXXXXX",
 
   // Preço
-  preco: 350,
-  precoAntigo: 368,
+  preco: 368,
+  precoAntigo: 900,
   moeda: "MT",
 
   // Faixa/selo da promoção (mude o nome quando mudar a campanha).
@@ -21,7 +21,7 @@ export const CONFIG = {
   // Mostra uma contagem decrescente real que nunca recomeça. Quando acaba, o site passa a
   // mostrar o precoAntigo e a mensagem do WhatsApp pede esse preço — cobre esse valor.
   // 0 = sem oferta (mostra sempre o preço normal, sem contagem).
-  diasOferta: 8,
+  diasOferta: 12,
 
   // Vídeo de vendas (VSL). Deixe src vazio para mostrar "Vídeo em breve".
   //  - youtube: cole o ID ou o link (ex.: "https://youtu.be/abc123")
