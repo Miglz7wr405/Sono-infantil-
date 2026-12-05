@@ -44,14 +44,17 @@ img { max-width: 100%; height: auto; }
 .cta-clique { animation: clique 1.8s ease-in-out infinite; transform-origin: center; }
 @keyframes clique {
   0%,36% { transform: none; filter: none; }
-  42%  { transform: translateY(3px) scale(.94); filter: brightness(.92); box-shadow: inset 0 3px 6px rgba(0,0,0,.25); }
-  52%  { transform: translateY(-2px) scale(1.06); filter: brightness(1.08); }
-  60%  { transform: scale(1); }
-  68%  { transform: rotate(-2.5deg) scale(1.03); }
-  74%  { transform: rotate(2.5deg) scale(1.03); }
-  80%  { transform: rotate(-1.5deg); }
-  86%,100% { transform: none; }
+  42%  { transform: translateY(3px) scale(.93); filter: brightness(.9); }
+  52%  { transform: translateY(-3px) scale(1.07); filter: brightness(1.1); }
+  58%  { transform: scale(1.03) rotate(0); }
+  63%  { transform: scale(1.05) rotate(-4deg); }
+  68%  { transform: scale(1.05) rotate(4deg); }
+  73%  { transform: scale(1.04) rotate(-3.5deg); }
+  78%  { transform: scale(1.03) rotate(3deg); }
+  83%  { transform: scale(1.02) rotate(-1.5deg); }
+  88%,100% { transform: none; }
 }
+
 .cta-onda { opacity: 0; transform: scale(0); animation: onda 1.8s ease-out infinite; }
 @keyframes onda {
   0%,40% { opacity: 0; transform: scale(0); }
@@ -60,4 +63,5 @@ img { max-width: 100%; height: auto; }
 }
 .cta-batida { animation: batida 1.3s ease-in-out infinite; }
 @keyframes batida { 0%,100% { transform: scale(1); } 15% { transform: scale(1.07); } 30% { transform: scale(.98); } 45% { transform: scale(1.05); } 60% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .cta-clique, .cta-onda, .cta-batida, .cta-dedo, .cta-abanar, .cta-seta, .cta-mao, .cta-bf, .anim-estrela, .anim-lua, .anim-entrar, .cta-pulsar, .cta-brilho::after { animation: none; } }
+/* Só as decorações param com "menos animações"; o botão de compra mexe sempre. */
+@media (prefers-reduced-motion: reduce) { .anim-estrela, .anim-lua, .anim-entrar { animation: none; } }
