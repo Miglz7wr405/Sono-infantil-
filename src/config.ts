@@ -30,7 +30,8 @@ export const CONFIG = {
   diasOferta: 12,
   // Na página /pagamento: a cliente tem X minutos para pagar a 219. Conta a partir da 1.ª vez
   // que abre essa página e nunca recomeça; quando acaba, a oferta desta cliente termina (preço normal).
-  minutosPagamento: 14,
+  // 0 = desligado (a contagem foi tirada da página; sem contagem visível não há prazo escondido).
+  minutosPagamento: 0,
 
   // Vídeo de vendas (VSL). Deixe src vazio para mostrar "Vídeo em breve".
   //  - youtube: cole o ID ou o link (ex.: "https://youtu.be/abc123")

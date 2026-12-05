@@ -15,8 +15,8 @@ import {
 import { Logo, Estrelas } from "../components/Decor";
 
 // Ecrãs: 0 capa · 1 P1 · 2 P2 · 3 P3 · 4 explicação · 5 P4 · 6 P5 · 7 a analisar · 8 resultado
-const TOTAL_PASSOS = 6;
-const ANALISAR = 7;
+const TOTAL_PASSOS = 5;
+const ANALISAR = 6;
 
 type Opcao = { label: string; emoji: string; aplicar: (r: Respostas) => Respostas };
 
@@ -159,21 +159,12 @@ export default function Quiz() {
           )}
 
           {ecra === 4 && (
-            <Explicacao
-              img={IMAGENS.explicacaoNoite}
-              titulo="Sabia? 💡"
-              texto="A forma como o bebé adormece é a razão nº 1 para ele acordar a meio da noite."
-              onContinuar={() => irPara(5)}
-            />
-          )}
-
-          {ecra === 5 && (
             <Pergunta titulo="O que mais mudaria na sua vida se o bebé dormisse a noite toda?">
               <Opcoes lista={P4} escolhido={escolhido} onEscolher={(o) => responder(o.label, o.aplicar(resp))} />
             </Pergunta>
           )}
 
-          {ecra === 6 && (
+          {ecra === 5 && (
             <Pergunta titulo="Se existisse um plano simples, de 7 dias, que ajuda bebés a dormir melhor SEM os deixar a chorar sozinhos, gostaria de ver o plano para o SEU bebé?">
               <Opcoes lista={P5} escolhido={escolhido} onEscolher={(o) => responder(o.label, o.aplicar(resp))} />
             </Pergunta>

@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { CONFIG, IMAGENS } from "../config";
+import { useEffect, type ReactNode } from "react";
+import { CONFIG } from "../config";
 import { Estrelas, Logo } from "../components/Decor";
 import { evento } from "../lib/track";
 import { fimOferta, iniciarPrazoPagamento } from "../lib/oferta";
@@ -52,36 +52,6 @@ function Metodo({ nome, url, icone }: { nome: string; url: string; icone: ReactN
   );
 }
 
-/** Contagem REAL até ao fim da oferta desta cliente (a mesma da página de vendas). */
-function Urgencia() {
-  const [ms, setMs] = useState(() => Math.max(0, FIM - Date.now()));
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      const m = Math.max(0, FIM - Date.now());
-      setMs(m);
-      if (m <= 0) window.location.reload(); // acabou: recarrega já com o preço normal
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  if (!ATIVA || ms <= 0) return null;
-  const s = Math.floor(ms / 1000);
-  const dois = (n: number) => String(n).padStart(2, "0");
-  return (
-    <div className="mt-5 rounded-2xl bg-[#D92D20]/15 px-4 py-3 text-center ring-1 ring-[#FF5A6E]/50">
-      <p className="text-[12px] font-black uppercase tracking-[.14em] text-[#FF7A88]">
-        ⏰ O preço de {PRECO} acaba em
-      </p>
-      <p className="mt-1 text-[1.5rem] font-black tabular-nums text-white">
-        {s >= 3600 ? `${Math.floor(s / 3600)}h ` : ""}
-        {dois(Math.floor((s % 3600) / 60))}:{dois(s % 60)}
-      </p>
-      <p className="text-[12px] font-bold text-white/60">
-        Depois volta a {CONFIG.precoAntigo} {CONFIG.moeda}
-      </p>
-    </div>
-  );
-}
-
 export default function Pagamento() {
   useEffect(() => {
     document.title = "Pagamento — Noites Tranquilas";
@@ -95,20 +65,7 @@ export default function Pagamento() {
           <Logo claro />
         </div>
 
-        {/* foto do produto com moldura dourada */}
-        <div className="mt-5 rounded-[26px] bg-gradient-to-br from-[#FFE08A] via-[#F2B33D] to-[#C98F1F] p-[2px] shadow-[0_24px_50px_-14px_rgba(0,0,0,.7)]">
-          <img
-            src={IMAGENS.mockupProduto}
-            alt="Noites Tranquilas — Plano de 7 Dias"
-            width={1200}
-            height={900}
-            className="aspect-[16/9] w-full rounded-[24px] object-cover"
-          />
-        </div>
-
-        <Urgencia />
-
-        <h1 className="mt-6 text-center text-[1.6rem] font-black">Escolha como pagar</h1>
+        <h1 className="mt-8 text-center text-[1.6rem] font-black">Escolha como pagar</h1>
         <p className="mt-1 text-center text-[15px] font-bold text-white/60">Pagar com:</p>
 
         <div className="mt-4 space-y-3">
