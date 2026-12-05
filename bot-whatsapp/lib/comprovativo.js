@@ -27,7 +27,8 @@ function lerTexto(texto) {
 }
 
 function destinoBate(info) {
-  const contas = [C.pagamento.mpesa, C.pagamento.emola].filter((c) => configurado(c.numero));
+  const { mpesa, emola } = db.contasPagamento();
+  const contas = [mpesa, emola].filter((c) => c && c.ativo !== false && configurado(c.numero));
   if (!contas.length) return true; // dados de pagamento ainda não preenchidos: não dá para conferir
   const tudo = `${info.destinoTexto || ""} ${info.destino_numero || ""} ${info.destino_nome || ""}`;
   const d = digitos(tudo);

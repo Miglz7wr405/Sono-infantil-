@@ -20,18 +20,19 @@ const promo = P.promocao ? `🎁 *${P.promocao.toUpperCase()}*` : "🎁 *PREÇO 
 const porDia = Math.ceil(P.preco / 30);
 const prova = () => (C.provaSocial ? `\n💬 ${C.provaSocial}` : "");
 
-const blocoPagamento = () =>
-  [
-    `💳 *Pague ${preco}:*`,
-    ``,
-    `📲 *M-Pesa:* ${C.pagamento.mpesa.numero}`,
-    `👤 ${C.pagamento.mpesa.nome}`,
-    ``,
-    `📲 *e-Mola:* ${C.pagamento.emola.numero}`,
-    `👤 ${C.pagamento.emola.nome}`,
-    ``,
-    `📩 Depois de pagar, envie o *comprovativo* aqui.`,
-  ].join("\n");
+const contaOk = (c) => c && c.numero && !/X{3,}/i.test(c.numero) && c.ativo !== false;
+const blocoPagamento = () => {
+  const db = require("./db");
+  const { mpesa, emola } = db.contasPagamento();
+  const linhas = [`💳 *Pague ${preco}:*`];
+  const usar = [contaOk(mpesa) && ["M-Pesa", mpesa], contaOk(emola) && ["e-Mola", emola]].filter(Boolean);
+  // se ainda nada foi configurado, mostra os dois (para o dono reparar)
+  for (const [nome, c] of usar.length ? usar : [["M-Pesa", mpesa], ["e-Mola", emola]]) {
+    linhas.push(``, `📲 *${nome}:* ${c.numero}`, `👤 ${c.nome}`);
+  }
+  linhas.push(``, `📩 Depois de pagar, envie o *comprovativo* aqui.`);
+  return linhas.join("\n");
+};
 
 const precoCurto = () => `${promo}\n~${antigo}~ ➜ *${preco}* 🔥`;
 

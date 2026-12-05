@@ -14,6 +14,7 @@ Escreve o número do bot (ex.: `258841234567`) → aparece o **código** → no 
 ## 2. Preencher `config.js`
 - `dono` — o teu número pessoal (recebe comprovativos e dá comandos)
 - `pagamento` — número **M-Pesa** e **e-Mola** + **nome do titular**
+  (ou, mais fácil, pelo próprio WhatsApp: `.mpesa 841234567 Nome do Titular` e `.emola 861234567 Nome do Titular`; vê como fica com `.pagamento`)
 - `provaSocial` — só se for verdade (ex.: "Já ajudámos 300 mamãs em Moçambique e no Brasil")
 - `ia.chave` — a chave da IA (ver abaixo)
 
@@ -60,6 +61,7 @@ Objeções com resposta própria: *caro / faz por 200*, *vou pensar*, *vou falar
 ## 6. Comandos do dono (`.menu`)
 `.ensinar pergunta | resposta` · `.ensinados` · `.esquecer 3` · `.testar texto`
 `.addprova` (a responder a foto/vídeo/áudio) · `.provas` · `.delprova 2`
+`.mpesa 84… Nome` · `.emola 86… Nome` · `.mpesa off` · `.pagamento`
 `.entregar 25884xxxxxxx` (ou só `.entregar` dentro da conversa) · `.clientes`
 `.pausar 25884xxxxxxx 120` · `.retomar 25884xxxxxxx` · `.bot on|off` · `.seguimento on|off`
 

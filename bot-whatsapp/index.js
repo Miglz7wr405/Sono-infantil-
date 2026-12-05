@@ -213,6 +213,12 @@ const AJUDA = () =>
     `▸ ${C.prefixo}addprova texto do depoimento — guarda só texto`,
     `▸ ${C.prefixo}provas — lista · ${C.prefixo}delprova 2 — apaga`,
     ``,
+    `💳 *PAGAMENTO (os teus números)*`,
+    `▸ ${C.prefixo}mpesa 841234567 Nome do Titular`,
+    `▸ ${C.prefixo}emola 861234567 Nome do Titular`,
+    `▸ ${C.prefixo}mpesa off  — esconde o M-Pesa (igual para e-Mola)`,
+    `▸ ${C.prefixo}pagamento — vê como a cliente recebe`,
+    ``,
     `💰 *VENDAS*`,
     `▸ ${C.prefixo}entregar 25884xxxxxxx — confirma pagamento e envia o ebook`,
     `   (dentro da conversa da cliente basta ${C.prefixo}entregar)`,
@@ -294,6 +300,24 @@ async function comandoDono(m, texto, jidConversa) {
     case "delprova": {
       const x = db.removerProva(parseInt(arg, 10));
       return r(x ? `🗑️ Depoimento apagado.` : `❌ Número inválido. Vê ${C.prefixo}provas`);
+    }
+
+    case "mpesa":
+    case "emola": {
+      const rotulo = cmd === "mpesa" ? "M-Pesa" : "e-Mola";
+      if (/^(off|desligar|remover|apagar)$/i.test(arg)) {
+        const atual = db.contasPagamento()[cmd];
+        db.mudarConta(cmd, { ...atual, ativo: false });
+        return r(`⛔ ${rotulo} escondido. As clientes só veem a outra conta.\nPara voltar: ${C.prefixo}${cmd} número Nome`);
+      }
+      const mm = arg.match(/^\+?([\d\s]{9,15})\s+(.{2,60})$/);
+      if (!mm) return r(`❌ Usa assim:\n${C.prefixo}${cmd} ${cmd === "mpesa" ? "84" : "86"}1234567 Nome do Titular`);
+      const numero = mm[1].replace(/\s/g, "").replace(/^258/, "");
+      db.mudarConta(cmd, { numero, nome: mm[2].trim(), ativo: true });
+      return r(`✅ *${rotulo}* guardado!\n📲 ${numero}\n👤 ${mm[2].trim()}\n\nVê como fica: ${C.prefixo}pagamento`);
+    }
+    case "pagamento": {
+      return r(`👀 *Assim a cliente recebe:*\n\n` + require("./lib/respostas").blocoPagamento());
     }
 
     case "entregar":

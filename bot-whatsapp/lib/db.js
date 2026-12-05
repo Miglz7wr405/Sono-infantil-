@@ -82,6 +82,19 @@ function mudarAjuste(chave, valor) {
   guardar("ajustes");
 }
 
+// ---------- contas de pagamento (comando .mpesa / .emola ou config.js) ----------
+function contasPagamento() {
+  const C = require("../config");
+  const a = ajustes();
+  return {
+    mpesa: a.mpesa || C.pagamento.mpesa,
+    emola: a.emola || C.pagamento.emola,
+  };
+}
+function mudarConta(tipo, dados) {
+  mudarAjuste(tipo, dados);
+}
+
 // ---------- provas (depoimentos REAIS: imagens, vídeos, áudios) ----------
 function provas() {
   return ler("provas", []);
@@ -103,5 +116,5 @@ function removerProva(indice) {
 
 module.exports = {
   DIR, cliente, atualizarCliente, todosClientes, addHistorico,
-  ensinados, ensinar, esquecer, ajustes, mudarAjuste, provas, addProva, removerProva,
+  ensinados, ensinar, esquecer, ajustes, mudarAjuste, contasPagamento, mudarConta, provas, addProva, removerProva,
 };
