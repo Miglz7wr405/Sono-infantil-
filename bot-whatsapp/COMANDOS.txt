@@ -1,0 +1,47 @@
+COMANDOS DO BOT NOITES TRANQUILAS
+(mandar do numero do dono 852236070 ou do telemovel do bot)
+
+--- GERAL ---
+.menu  -> mostra todos os comandos
+.ping  -> ve se o bot esta ligado
+.dono 258852236070  -> muda o numero do dono
+.recarregar  -> recarrega a pasta comandos
+
+--- PAGAMENTO ---
+.emola 867272348 Maria  -> guarda o e-Mola
+.mpesa 84xxxxxxx Nome  -> guarda o M-Pesa
+.emola  -> mostra o e-Mola atual
+.mpesa  -> mostra o M-Pesa atual
+.emola off  -> esconde o e-Mola
+.mpesa off  -> esconde o M-Pesa
+.pagamento  -> mostra como a cliente recebe
+
+--- VENDAS ---
+.entregar 258841234567  -> pagamento verificado, envia o ebook
+.entregar  -> o mesmo, dentro da conversa da cliente
+.clientes  -> resumo das clientes
+
+--- ENSINAR A IA ---
+.ensinar pergunta | resposta
+.ensinados  -> lista o que ensinaste
+.esquecer 3  -> apaga a resposta 3
+.testar quanto custa?  -> ve o que o bot responderia
+
+--- DEPOIMENTOS ---
+.addprova legenda  -> (a responder a foto/video/audio)
+.addprova texto - Nome, Cidade
+.provas  -> lista os depoimentos
+.delprova 2  -> apaga o depoimento 2
+
+--- CONTROLO ---
+.bot on
+.bot off
+.pausar 258841234567 120
+.retomar 258841234567
+.seguimento on
+.seguimento off
+
+--- INICIAR O BOT ---
+npm install
+node index.js
+node index.js --configurar  -> trocar a chave da IA
