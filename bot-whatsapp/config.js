@@ -13,7 +13,7 @@ module.exports = {
   // Preenche com os teus dados reais.
   pagamento: {
     mpesa: { numero: "84XXXXXXX", nome: "NOME DO TITULAR" },
-    emola: { numero: "86XXXXXXX", nome: "NOME DO TITULAR" },
+    emola: { numero: "867272348", nome: "Maria" },
   },
 
   // Entrega automática do ebook quando a cliente envia o comprovativo.
@@ -53,8 +53,9 @@ module.exports = {
   //   gemini   → chave em https://aistudio.google.com/apikey
   //   deepseek → chave em https://platform.deepseek.com/api_keys
   //   groq     → chave em https://console.groq.com/keys
-  // Podes pôr a chave aqui OU na variável de ambiente IA_API_KEY no servidor
-  // (mais seguro). Nunca partilhes este ficheiro com a chave lá dentro.
+  // Não precisas de mexer aqui: ao fazer npm start o bot pede a chave num
+  // ecrã e guarda-a em database/ia.json. Para trocar: npm run configurar
+  // (Também aceita a variável de ambiente IA_API_KEY no servidor.)
   ia: {
     provedor: "gemini",
     chave: process.env.IA_API_KEY || "",

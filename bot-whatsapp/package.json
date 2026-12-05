@@ -6,7 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "start": "node index.js",
-    "testar": "node testar.js"
+    "testar": "node testar.js",
+    "configurar": "node index.js --configurar"
   },
   "engines": { "node": ">=20" },
   "dependencies": {

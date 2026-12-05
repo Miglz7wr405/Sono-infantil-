@@ -21,6 +21,10 @@ function obter() {
   return cliente;
 }
 
+function reiniciar() {
+  cliente = null;
+}
+
 function modelo() {
   return C.ia.modelo || PROVEDORES[C.ia.provedor]?.modelo;
 }
@@ -33,7 +37,7 @@ async function conversar(mensagens, { maxTokens = 400, temperatura = 0.6 } = {})
     return r.choices?.[0]?.message?.content?.trim() || null;
   } catch (e) {
     const s = e?.status;
-    if (s === 400 || s === 401 || s === 403) console.log(`❌ IA: a ${C.ia.provedor} recusou o pedido — confirma a chave e o provedor no config.js.`);
+    if (s === 400 || s === 401 || s === 403) console.log(`❌ IA: a ${C.ia.provedor} recusou o pedido — confirma a chave (para trocar: npm run configurar).`);
     else if (s === 402) console.log(`❌ IA: conta ${C.ia.provedor} sem saldo.`);
     else if (s === 429) console.log(`⚠️ IA: limite de pedidos atingido (${C.ia.provedor}). A usar respostas prontas.`);
     else console.log("⚠️ IA falhou:", s || "", e?.message || e);
@@ -41,4 +45,4 @@ async function conversar(mensagens, { maxTokens = 400, temperatura = 0.6 } = {})
   }
 }
 
-module.exports = { configurada, conversar, modelo, PROVEDORES };
+module.exports = { reiniciar, configurada, conversar, modelo, PROVEDORES };

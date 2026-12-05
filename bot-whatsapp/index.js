@@ -6,7 +6,6 @@
 
 const fs = require("fs");
 const path = require("path");
-const readline = require("readline");
 const pino = require("pino");
 const {
   default: makeWASocket,
@@ -551,20 +550,20 @@ async function cicloSeguimento() {
 setInterval(() => cicloSeguimento().catch(() => {}), 60 * 1000);
 
 // ---------------------------------------------------------------- ligação (igual ao BotCleiton)
+let numeroBot = null; // pedido antes de ligar (ecrã 2)
 async function pedirCodigo(s) {
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const numero = await new Promise((res) => {
-    console.log("📱 Digite o número do WhatsApp do BOT com DDI (ex: 258841234567):");
-    rl.question("", (a) => { rl.close(); res(a.trim().replace(/\D/g, "")); });
-  });
-  if (numero.length < 10) {
-    console.log("❌ Número inválido.");
-    process.exit(1);
-  }
+  const numero = numeroBot || (await configuracao.ecraNumero());
   await esperar(1500);
   const codigo = await s.requestPairingCode(numero);
-  console.log(`\n✅ CÓDIGO DE PAREAMENTO: ${codigo}\n`);
-  console.log("👉 No telemóvel: WhatsApp › Dispositivos ligados › Ligar dispositivo › Ligar com número de telefone › escreva o código.\n");
+  configuracao.ecra("✅ CÓDIGO DE PAREAMENTO", [
+    "",
+    "        " + String(codigo).replace(/(.{4})(?=.)/, "$1-"),
+    "",
+    "No telemóvel do bot:",
+    "WhatsApp › Dispositivos ligados ›",
+    "Ligar dispositivo › Ligar com número de telefone",
+    "e escreva o código acima.",
+  ]);
 }
 
 async function ligar() {
@@ -619,7 +618,18 @@ process.on("uncaughtException", (e) => {
   console.log("⚠️ Erro:", e?.message || e);
 });
 
-console.log("🌙 A iniciar o Bot Noites Tranquilas…");
 const ia = require("./lib/ia");
-console.log(ia.configurada() ? `🧠 IA ativa: ${C.ia.provedor} (${ia.modelo()})` : "ℹ️  IA desligada (sem chave em config.js › ia.chave): o bot usa as respostas prontas e as ensinadas.");
-ligar().catch((e) => console.log("💥", e?.message || e));
+const configuracao = require("./lib/configuracao");
+
+(async () => {
+  console.log("🌙 A iniciar o Bot Noites Tranquilas…");
+  // Ecrã 1: chave da IA (só na 1ª vez, ou com npm run configurar)
+  await configuracao.ecraIA({ forcar: process.argv.includes("--configurar") });
+  console.log(ia.configurada() ? `🧠 IA ativa: ${C.ia.provedor} (${ia.modelo()})` : "ℹ️  IA desligada: o bot usa as respostas prontas e as ensinadas.");
+  // Ecrã 2: número do bot (só se ainda não estiver ligado)
+  const credenciais = path.join(__dirname, "auth", "creds.json");
+  let registado = false;
+  try { registado = JSON.parse(fs.readFileSync(credenciais, "utf8")).registered === true; } catch {}
+  if (!registado) numeroBot = await configuracao.ecraNumero();
+  await ligar();
+})().catch((e) => console.log("💥", e?.message || e));

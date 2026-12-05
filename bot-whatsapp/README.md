@@ -7,7 +7,11 @@ Atende sozinho as clientes no privado: prende a atenção, mostra o plano, envia
 npm install
 npm start
 ```
-Escreve o número do bot (ex.: `258841234567`) → aparece o **código** → no telemóvel: *Dispositivos ligados › Ligar com número de telefone* → escreve o código. Pronto.
+Aparecem 2 ecrãs:
+1. **Chave da IA** — escolhe 1 (Gemini), 2 (DeepSeek) ou 3 (Groq) e cola a chave. O bot testa-a e guarda-a (não volta a pedir). Enter = sem IA.
+2. **Número do bot** — escreve o número (ex.: `258841234567`) → aparece o **código** → no telemóvel: *Dispositivos ligados › Ligar com número de telefone* → escreve o código. Pronto.
+
+Para trocar a chave depois: `npm run configurar`.
 
 > ⚠️ A pasta `auth/` é o login do WhatsApp. Nunca a partilhes.
 
@@ -16,7 +20,6 @@ Escreve o número do bot (ex.: `258841234567`) → aparece o **código** → no 
 - `pagamento` — número **M-Pesa** e **e-Mola** + **nome do titular**
   (ou, mais fácil, pelo próprio WhatsApp: `.mpesa 841234567 Nome do Titular` e `.emola 861234567 Nome do Titular`; vê como fica com `.pagamento`)
 - `provaSocial` — só se for verdade (ex.: "Já ajudámos 300 mamãs em Moçambique e no Brasil")
-- `ia.chave` — a chave da IA (ver abaixo)
 
 ## 3. Qual IA usar?
 | Provedor | Qualidade em português | Custo | Onde tirar a chave |
@@ -25,7 +28,7 @@ Escreve o número do bot (ex.: `258841234567`) → aparece o **código** → no 
 | DeepSeek | Muito boa | Muito barato (pago) | platform.deepseek.com/api_keys |
 | Groq | Boa | Grátis com limites | console.groq.com/keys |
 
-No `config.js`: `provedor: "gemini"` (ou `"deepseek"` / `"groq"`) e `chave: "a_tua_chave"`. Ou, mais seguro, define a variável `IA_API_KEY` no servidor.
+A chave é pedida no ecrã do `npm start` e fica em `database/ia.json` (não vai para o GitHub). Também aceita a variável `IA_API_KEY` no servidor.
 Sem chave o bot funciona na mesma, só com as respostas prontas e as ensinadas.
 
 ## 4. Como vende (AIDA, mensagens curtas)
