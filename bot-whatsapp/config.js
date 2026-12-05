@@ -4,8 +4,9 @@
 
 module.exports = {
   // Teu número pessoal (dono): recebe os comprovativos e dá comandos.
+  // Não precisas de mexer: o node index.js pergunta-o na 1ª vez (ou usa .dono 258…).
   // 258 + número, sem "+" nem espaços. Ex.: "258841234567"
-  dono: "2588XXXXXXXX",
+  dono: "258852236070",
 
   prefixo: ".",
 
@@ -13,14 +14,16 @@ module.exports = {
   // Preenche com os teus dados reais.
   pagamento: {
     mpesa: { numero: "84XXXXXXX", nome: "NOME DO TITULAR" },
-    emola: { numero: "86XXXXXXX", nome: "NOME DO TITULAR" },
+    emola: { numero: "867272348", nome: "Maria" },
   },
 
-  // Entrega automática do ebook quando a cliente envia o comprovativo.
-  // O bot confere o que conseguir (valor, o teu número, comprovativo repetido
-  // e, com o Gemini ligado, lê a imagem). Se algo não bater certo, NÃO entrega
-  // e manda-te o comprovativo para confirmares com .entregar
-  entregaAutomatica: true,
+  // Entrega do ebook:
+  //  false (recomendado) → a cliente recebe "aguarde, estamos a verificar";
+  //    tu confirmas no M-Pesa/e-Mola e respondes .entregar <número>
+  //    (ou respondes à mensagem do comprovativo com .entregar). Aí o bot
+  //    manda "está tudo ok" + o ebook.
+  //  true → o bot tenta conferir e entregar sozinho.
+  entregaAutomatica: false,
 
   // ----------------------------------------------------------- PRODUTO
   produto: {
@@ -52,9 +55,9 @@ module.exports = {
   // plano grátis). Alternativa barata e muito boa: DeepSeek.
   //   gemini   → chave em https://aistudio.google.com/apikey
   //   deepseek → chave em https://platform.deepseek.com/api_keys
-  //   groq     → chave em https://console.groq.com/keys
-  // Podes pôr a chave aqui OU na variável de ambiente IA_API_KEY no servidor
-  // (mais seguro). Nunca partilhes este ficheiro com a chave lá dentro.
+  // Não precisas de mexer aqui: ao fazer node index.js o bot pede a chave
+  // e guarda-a em database/ia.json. Para trocar: node index.js --configurar
+  // (Também aceita a variável de ambiente IA_API_KEY no servidor.)
   ia: {
     provedor: "gemini",
     chave: process.env.IA_API_KEY || "",

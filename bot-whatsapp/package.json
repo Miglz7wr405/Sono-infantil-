@@ -6,12 +6,22 @@
   "type": "commonjs",
   "scripts": {
     "start": "node index.js",
-    "testar": "node testar.js"
+    "testar": "node testar.js",
+    "configurar": "node index.js --configurar",
+    "24h": "npx pm2 start ecosystem.config.js && npx pm2 save",
+    "logs": "npx pm2 logs bot",
+    "parar": "npx pm2 stop bot"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "@whiskeysockets/baileys": "7.0.0-rc11",
     "openai": "^6.0.0",
-    "pino": "^9.0.0"
+    "pino": "^9.0.0",
+    "node-cache": "^5.1.2"
+  },
+  "devDependencies": {
+    "pm2": "^5.4.2"
   }
 }
