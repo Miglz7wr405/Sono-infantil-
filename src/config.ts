@@ -7,7 +7,7 @@ export const CONFIG = {
   whatsapp: "2588XXXXXXXX",
 
   // Preço
-  preco: 350,
+  preco: 219,
   precoAntigo: 900,
   moeda: "MT",
 

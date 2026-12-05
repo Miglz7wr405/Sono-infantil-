@@ -30,7 +30,7 @@ Sem chave o bot funciona na mesma, só com as respostas prontas e as ensinadas.
 ## 4. Como vende (AIDA, mensagens curtas)
 1. **Atenção:** "Olá! O seu bebé acorda quantas vezes por noite? 1️⃣ 2️⃣ 3️⃣"
 2. **Interesse:** "5 ou mais… a culpa não é sua — ele só ainda não sabe voltar a dormir sozinho."
-3. **Desejo:** o que vem no guia + vídeo de 50 s + preço ~900~ ➜ 350 MT
+3. **Desejo:** o que vem no guia + vídeo de 50 s + preço ~900~ ➜ 219 MT
 4. **Ação:** "Responda *QUERO*" → dados M-Pesa/e-Mola → a cliente envia o **comprovativo** → o bot **entrega o ebook sozinho, na hora**
 
 ### Entrega automática (`entregaAutomatica: true`)

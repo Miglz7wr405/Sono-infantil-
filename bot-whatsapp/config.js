@@ -25,7 +25,7 @@ module.exports = {
   // ----------------------------------------------------------- PRODUTO
   produto: {
     nome: "Noites Tranquilas — Plano de 7 Dias",
-    preco: 350,
+    preco: 219,
     precoAntigo: 900,
     moeda: "MT",
     promocao: "Oferta de Dezembro", // "" para não falar em promoção
