@@ -1,18 +1,48 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { CONFIG, IMAGENS } from "../config";
 import { Estrelas, Logo } from "../components/Decor";
 import { evento } from "../lib/track";
-import { ofertaAtiva } from "../lib/oferta";
 
 // Página antes do PaySuite: mostra o produto e deixa escolher E-Mola ou M-Pesa.
 // O pagamento (número e PIN) acontece na página do PaySuite e no telemóvel da cliente.
 
-const ATIVA = ofertaAtiva();
-const PRECO = ATIVA ? CONFIG.preco : CONFIG.precoAntigo;
 
 function irPara(url: string) {
   evento("InitiateCheckout");
   window.setTimeout(() => (window.location.href = url), 250);
+}
+
+// Ícones simples nas cores de cada carteira. Para usar os logótipos oficiais,
+// ponha as imagens em public/imagens/emola.png e public/imagens/mpesa.png e troque aqui por <img>.
+function IconeEmola() {
+  return (
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#FF9A3D] to-[#E86A12] text-[1.6rem] font-black italic leading-none text-white shadow-inner">
+      e
+    </span>
+  );
+}
+function IconeMpesa() {
+  return (
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#F0453A] to-[#C21D14] text-[1.6rem] font-black leading-none text-white shadow-inner">
+      M
+    </span>
+  );
+}
+
+function Metodo({ nome, url, icone, atraso }: { nome: string; url: string; icone: ReactNode; atraso?: string }) {
+  return (
+    <button
+      onClick={() => irPara(url)}
+      style={atraso ? { animationDelay: atraso } : undefined}
+      className="cta-batida flex min-h-[76px] w-full items-center gap-4 rounded-2xl bg-white px-4 text-left text-noite shadow-[0_12px_28px_-10px_rgba(0,0,0,.7)] ring-2 ring-lua/70 active:scale-[.98]"
+    >
+      {icone}
+      <span className="flex-1 text-[1.3rem] font-black">{nome}</span>
+      <svg viewBox="0 0 24 24" className="cta-seta h-6 w-6 shrink-0 fill-none stroke-noite stroke-[3]" aria-hidden>
+        <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
 }
 
 export default function Pagamento() {
@@ -28,51 +58,24 @@ export default function Pagamento() {
           <Logo claro />
         </div>
 
-        {/* cartão do produto com moldura dourada */}
+        {/* foto do produto com moldura dourada */}
         <div className="mt-5 rounded-[26px] bg-gradient-to-br from-[#FFE08A] via-[#F2B33D] to-[#C98F1F] p-[2px] shadow-[0_24px_50px_-14px_rgba(0,0,0,.7)]">
-          <div className="overflow-hidden rounded-[24px] bg-creme text-noite">
-            <img
-              src={IMAGENS.mockupProduto}
-              alt="Noites Tranquilas — Plano de 7 Dias no telemóvel e no tablet"
-              width={1200}
-              height={900}
-              className="aspect-[16/9] w-full object-cover"
-            />
-            <div className="px-5 pb-6 pt-4">
-              <h1 className="text-[1.45rem] font-black leading-tight">Bebé a Dormir a Noite Toda em 7 Dias</h1>
-
-              <div className="mt-4 flex items-end justify-between rounded-2xl bg-noite px-4 py-3 text-white">
-                <div className="leading-tight">
-                  <p className="text-[12px] font-bold uppercase tracking-wider text-white/60">Total</p>
-                  {ATIVA && <p className="text-sm font-bold text-white/50 line-through decoration-[#E0263C] decoration-2">{CONFIG.precoAntigo} {CONFIG.moeda}</p>}
-                </div>
-                <p className="bg-gradient-to-b from-[#FFE9A8] to-[#F2B33D] bg-clip-text text-[2.2rem] font-black leading-none text-transparent">
-                  {PRECO} {CONFIG.moeda}
-                </p>
-              </div>
-            </div>
-          </div>
+          <img
+            src={IMAGENS.mockupProduto}
+            alt="Noites Tranquilas — Plano de 7 Dias"
+            width={1200}
+            height={900}
+            className="aspect-[16/9] w-full rounded-[24px] object-cover"
+          />
         </div>
 
-        {/* escolha do método */}
-        <h2 className="mt-6 text-center text-lg font-black">Pagar com:</h2>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <button
-            onClick={() => irPara(CONFIG.pagamento.emola)}
-            className="cta-batida flex min-h-[72px] flex-col items-center justify-center rounded-2xl bg-gradient-to-b from-[#FF9A3D] to-[#E86A12] px-3 text-white shadow-[0_10px_24px_-8px_rgba(232,106,18,.8)] ring-2 ring-white/20 active:scale-[.97]"
-          >
-            <span className="text-[1.35rem] font-black tracking-wide">e-Mola</span>
-                      </button>
-          <button
-            onClick={() => irPara(CONFIG.pagamento.mpesa)}
-            className="cta-batida flex min-h-[72px] flex-col items-center justify-center rounded-2xl bg-gradient-to-b from-[#F0453A] to-[#C21D14] px-3 text-white shadow-[0_10px_24px_-8px_rgba(194,29,20,.8)] ring-2 ring-white/20 active:scale-[.97]"
-            style={{ animationDelay: ".65s" }}
-          >
-            <span className="text-[1.35rem] font-black tracking-wide">M-Pesa</span>
-                      </button>
+        <h1 className="mt-7 text-center text-[1.6rem] font-black">Escolha como pagar</h1>
+        <p className="mt-1 text-center text-[15px] font-bold text-white/60">Pagar com:</p>
+
+        <div className="mt-4 space-y-3">
+          <Metodo nome="e-Mola" url={CONFIG.pagamento.emola} icone={<IconeEmola />} />
+          <Metodo nome="M-Pesa" url={CONFIG.pagamento.mpesa} icone={<IconeMpesa />} atraso=".65s" />
         </div>
-
-
       </div>
     </div>
   );
