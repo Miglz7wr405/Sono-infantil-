@@ -5,6 +5,8 @@ Agente de IA (Gemini ou DeepSeek) que atende sozinho as clientes no privado, com
 O bot: prende a atenção, mostra o plano, envia o vídeo, quebra objeções, envia os dados de pagamento, recebe o comprovativo, avisa-te e entrega o ebook. Recupera quem fica calada. Liga-se por **código de pareamento**, como o BotCleiton.
 
 ## 1. Ligar (igual ao BotCleiton)
+> 💻 **Windows:** basta 2 cliques em `INSTALAR-E-LIGAR.bat` (faz tudo sozinho).
+
 ```bash
 npm install
 node index.js
@@ -95,7 +97,7 @@ npm run 24h          # liga em segundo plano, 24h, religa sozinho
 npm run logs         # ver o terminal do bot
 npm run parar        # parar
 ```
-- **No PC com Windows** (sem comandos): dá 2 cliques em **`iniciar-24h.bat`** (impede o PC de dormir e religa o bot se ele parar) e 1 vez em **`ligar-com-o-windows.bat`** (o bot liga sozinho quando o PC ligar). Não feches a janela preta; podes minimizá-la.
+- **No PC com Windows (sem comandos):** 2 cliques em **`INSTALAR-E-LIGAR.bat`** → instala o Node.js (se faltar), instala o bot, põe o PC a não dormir na corrente, faz o bot ligar sozinho com o Windows e liga-o. Não feches a janela preta (podes minimizar). Para só ligar: `iniciar-24h.bat`.
 - Painel de hospedagem (Discloud, Pterodactyl, Render…): comando de arranque `node index.js` e ativa o "reiniciar automático". Se o painel pedir porta, o bot abre a `PORT` sozinho.
 - ⚠️ Liga o bot **só num sítio**. Se estiver ligado no PC e no servidor ao mesmo tempo, os dois derrubam-se um ao outro.
 
