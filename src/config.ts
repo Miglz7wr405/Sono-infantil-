@@ -11,22 +11,39 @@ export const CONFIG = {
   precoAntigo: 900,
   moeda: "MT",
 
+  // Links de pagamento (PaySuite). A página /pagamento mostra os dois botões.
+  pagamento: {
+    emola: "https://paysuite.tech/checkout/01m942bkyb524x5t9bpnnm36q5",
+    mpesa: "https://paysuite.tech/checkout/01m9430gh3ng28tv804cet28t7",
+  },
+
   // Faixa/selo da promoção (mude o nome quando mudar a campanha).
   // Ex.: "OFERTA DE DEZEMBRO", "BLACK FRIDAY", "PROMOÇÃO DE NATAL".
   // Deixe vazio ("") para esconder a faixa.
   // Escreva só o que for verdade: sem cronómetros nem "últimas vagas" falsos.
-  promocao: "OFERTA DE DEZEMBRO",
+  promocao: "OFERTA DE BOAS-VINDAS",
+
+  // Dias de oferta para CADA cliente, contados a partir da 1.ª vez que abre o site.
+  // Mostra uma contagem decrescente real que nunca recomeça. Quando acaba, o site passa a
+  // mostrar o precoAntigo e a mensagem do WhatsApp pede esse preço — cobre esse valor.
+  // 0 = sem oferta (mostra sempre o preço normal, sem contagem).
+  diasOferta: 12,
+  // Na página /pagamento: a cliente tem X minutos para pagar a 219. Conta a partir da 1.ª vez
+  // que abre essa página e nunca recomeça; quando acaba, a oferta desta cliente termina (preço normal).
+  // 0 = desligado (a contagem foi tirada da página; sem contagem visível não há prazo escondido).
+  minutosPagamento: 0,
 
   // Vídeo de vendas (VSL). Deixe src vazio para mostrar "Vídeo em breve".
   //  - youtube: cole o ID ou o link (ex.: "https://youtu.be/abc123")
   //  - vimeo:   cole o ID ou o link (ex.: "https://vimeo.com/123456")
   //  - mp4:     caminho/URL do ficheiro (ex.: "/video/vsl.mp4")
   //  capa: imagem que aparece antes de carregar no ▶ play
-  vsl: { tipo: "mp4" as "youtube" | "vimeo" | "mp4", src: "/video/vsl.mp4", capa: "/imagens/vsl-capa.jpg" },
+  //  vertical: true para vídeos em pé (9:16, tipo Reels/Stories); false para horizontais (16:9)
+  vsl: { tipo: "mp4" as "youtube" | "vimeo" | "mp4", src: "/video/vsl-oferta.mp4", capa: "/imagens/vsl-oferta-capa.jpg" },
 
   // Vídeo HORIZONTAL que aparece no resultado do quiz, no lugar do texto do perfil.
   // Deixe src vazio para mostrar só o texto curto do perfil.
-  vslResultado: { tipo: "mp4" as "youtube" | "vimeo" | "mp4", src: "/video/vsl.mp4", capa: "/imagens/vsl-capa.jpg" },
+  vslResultado: { tipo: "mp4" as "youtube" | "vimeo" | "mp4", src: "/video/vsl-oferta.mp4", capa: "/imagens/vsl-oferta-capa.jpg" },
 
   // 0 = botão debaixo do vídeo sempre visível. Ex.: 45 = aparece aos 45 segundos.
   mostrarBotaoAposSegundos: 0,

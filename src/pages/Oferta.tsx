@@ -3,8 +3,10 @@ import { CONFIG, IMAGENS, TESTEMUNHOS } from "../config";
 import VSL from "../components/VSL";
 import { Estrelas, Logo } from "../components/Decor";
 import { IDADES, PERFIS, isIdade, isPerfil, lerRespostas, type Idade, type Perfil } from "../lib/quiz";
-import { comprar } from "../lib/whatsapp";
+// O botão de compra leva à página /pagamento (e-Mola / M-Pesa).
+const irParaPagamento = () => window.location.assign("/pagamento");
 import { evento } from "../lib/track";
+import { fimOferta } from "../lib/oferta";
 
 function lerContexto(): { perfil?: Perfil; idade?: Idade } {
   const q = new URLSearchParams(window.location.search);
@@ -14,10 +16,55 @@ function lerContexto(): { perfil?: Perfil; idade?: Idade } {
   return { perfil: isPerfil(perfil) ? perfil : undefined, idade: isIdade(idade) ? idade : undefined };
 }
 
-const PRECO = `${CONFIG.preco} ${CONFIG.moeda}`;
+// Oferta desta cliente (8 dias desde a 1.ª visita; ver src/lib/oferta.ts)
+const FIM = fimOferta();
+const ATIVA = Date.now() < FIM;
+const PRECO = `${ATIVA ? CONFIG.preco : CONFIG.precoAntigo} ${CONFIG.moeda}`;
 const PRECO_ANTIGO = `${CONFIG.precoAntigo} ${CONFIG.moeda}`;
 const POUPA = CONFIG.precoAntigo - CONFIG.preco;
 const DESCONTO = Math.round((POUPA / CONFIG.precoAntigo) * 100);
+const PROMO = ATIVA && POUPA > 0 ? CONFIG.promocao : "";
+
+const faltam = () => Math.max(0, FIM - Date.now());
+
+/** Contagem decrescente REAL até ao fim da oferta desta cliente. Nunca recomeça. */
+function Contagem() {
+  const [ms, setMs] = useState(faltam);
+  useEffect(() => {
+    if (!ATIVA) return;
+    const id = window.setInterval(() => {
+      const m = faltam();
+      setMs(m);
+      if (m <= 0) window.location.reload(); // acabou: recarrega já com o preço normal
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  if (ms <= 0) return null;
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400);
+  const dois = (n: number) => String(n).padStart(2, "0");
+  const blocos: [string, string][] = [
+    [String(d), d === 1 ? "dia" : "dias"],
+    [dois(Math.floor((s % 86400) / 3600)), "horas"],
+    [dois(Math.floor((s % 3600) / 60)), "min"],
+    [dois(s % 60), "seg"],
+  ];
+  return (
+    <span className="relative mt-3 block">
+      <span className="block text-center text-[12px] font-black uppercase tracking-[.14em] text-[#FF5A6E]">
+        ⏰ Este preço acaba em
+      </span>
+      <span className="mt-1.5 flex justify-center gap-1.5">
+        {blocos.map(([n, l]) => (
+          <span key={l} className="flex w-[58px] flex-col items-center rounded-lg bg-white/[.07] py-1 ring-1 ring-white/10">
+            <span className="text-[1.35rem] font-black tabular-nums leading-none text-white">{n}</span>
+            <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-white/50">{l}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 
 export default function Oferta() {
   const [{ perfil, idade }] = useState(lerContexto);
@@ -45,21 +92,58 @@ export default function Oferta() {
     };
   }, []);
 
-  const Botao = ({ texto = "QUERO O MEU PLANO" }: { texto?: string }) => (
-    <div className="mt-7">
+  const Botao = ({ texto = "QUERO O MEU BEBÉ A DORMIR" }: { texto?: string }) => (
+    <div className="mt-9">
+      {/* CTA estilo Black Friday: cartão preto com moldura dourada + botão dourado */}
       <button
-        onClick={() => comprar(perfilNome)}
-        className="cta-brilho cta-pulsar flex min-h-[68px] w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-5 py-3 text-noite ring-1 ring-[#C98F1F]/40 transition active:scale-[.98]"
+        onClick={irParaPagamento}
+        aria-label={`${texto} — ${PRECO}`}
+        className="cta-bf relative block w-full rounded-[22px] p-[2px] text-left transition active:scale-[.98]"
       >
-        <span className="flex flex-col items-center leading-tight">
-          <span className="whitespace-nowrap text-[1.12rem] font-black tracking-wide">{texto}</span>
-          <span className="mt-0.5 text-sm font-bold text-noite/75">
-            Apenas {PRECO} · M-Pesa ou e-Mola
+        {/* selo do desconto */}
+        {PROMO && <span className="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#E0263C] px-4 py-1 text-[12px] font-black uppercase tracking-[.12em] text-white shadow-[0_6px_18px_-4px_rgba(224,38,60,.8)] ring-2 ring-black">
+          🔥 {PROMO} · -{DESCONTO}%
+        </span>}
+
+        <span className="relative block overflow-hidden rounded-[20px] bg-[radial-gradient(120%_90%_at_50%_0%,#2A2440_0%,#0B0A12_60%)] px-4 pb-4 pt-6">
+          {/* preço */}
+          <span className="relative flex items-end justify-center gap-3">
+            {PROMO && (
+              <span className="mb-1.5 text-base font-extrabold text-white/50 line-through decoration-[#E0263C] decoration-2">
+                {PRECO_ANTIGO}
+              </span>
+            )}
+            <span className="bg-gradient-to-b from-[#FFE9A8] to-[#F2B33D] bg-clip-text text-[2.6rem] font-black leading-none text-transparent drop-shadow-[0_2px_12px_rgba(245,196,81,.45)]">
+              {PRECO}
+            </span>
+          </span>
+          <span className="relative mt-1 block text-center text-[13px] font-extrabold uppercase tracking-wider text-[#FFD978]">
+            {PROMO ? `Poupa ${POUPA} ${CONFIG.moeda} · pagamento único` : "Pagamento único"}
+          </span>
+          <Contagem />
+
+          {/* botão */}
+          <span className="relative mt-3.5 block">
+          <span className="cta-clique cta-brilho relative flex min-h-[62px] items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFE08A] via-[#F5C451] to-[#E2A22E] px-4 text-black shadow-[inset_0_-3px_0_rgba(0,0,0,.18),inset_0_2px_0_rgba(255,255,255,.6)]">
+            <span className="text-center text-[1.12rem] font-black uppercase leading-tight tracking-wide">{texto}</span>
+            <svg viewBox="0 0 24 24" className="cta-seta h-6 w-6 shrink-0 fill-none stroke-black stroke-[3]" aria-hidden>
+              <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {/* onda no sítio do toque */}
+            <span className="cta-onda pointer-events-none absolute bottom-1 right-9 h-12 w-12 rounded-full bg-white" aria-hidden />
+          </span>
+            {/* dedo a carregar no botão */}
+            <span className="cta-dedo pointer-events-none absolute -bottom-4 right-6 z-10 origin-top text-[2.4rem] leading-none drop-shadow-[0_6px_8px_rgba(0,0,0,.65)]" aria-hidden>
+              👆
+            </span>
+          </span>
+          <span className="relative mt-7 flex items-center justify-center gap-1.5 text-center text-[13.5px] font-extrabold text-white">
+            Toque aqui e receba o plano imediatamente
+          </span>
+          <span className="relative mt-0.5 block text-center text-[12px] font-bold text-white/55">
+            Pague com M-Pesa ou e-Mola
           </span>
         </span>
-        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 fill-none stroke-noite stroke-[3]" aria-hidden>
-          <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
       </button>
       <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] font-bold opacity-80">
         <span>🔒 Pagamento seguro</span>
@@ -74,9 +158,9 @@ export default function Oferta() {
   return (
     <div className="min-h-screen bg-creme pb-28">
       {/* Faixa da promoção */}
-      {CONFIG.promocao && (
+      {PROMO && (
         <div className="bg-lua px-3 py-2 text-center text-[13px] font-extrabold uppercase tracking-wide text-noite">
-          🎁 {CONFIG.promocao} · <s className="opacity-60">{CONFIG.precoAntigo}</s> → {PRECO}
+          🎁 {PROMO} · <s className="opacity-60">{CONFIG.precoAntigo}</s> → {PRECO}
         </div>
       )}
 
@@ -367,9 +451,9 @@ export default function Oferta() {
         <Estrelas />
         <div className="relative mx-auto max-w-md">
           <div className="relative rounded-[28px] bg-white p-6 pt-9 text-center text-noite shadow-[0_30px_60px_-15px_rgba(0,0,0,.6)]">
-            {CONFIG.promocao && (
+            {PROMO && (
               <span className="absolute -top-4 left-1/2 w-max -translate-x-1/2 rounded-full bg-[#E8573F] px-4 py-1.5 text-[13px] font-black uppercase tracking-wide text-white shadow-lg">
-                🔥 {CONFIG.promocao}
+                🔥 {PROMO}
               </span>
             )}
             <p className="text-sm font-black uppercase tracking-widest text-lilas">Noites Tranquilas · Plano de 7 Dias</p>
@@ -388,21 +472,25 @@ export default function Oferta() {
             </ul>
 
             <div className="mt-6 border-t border-dashed border-noite/15 pt-5">
-              <p className="text-base text-noite/60">
-                Preço normal: <s className="font-bold">{PRECO_ANTIGO}</s>
-              </p>
-              <p className="mt-1 text-sm font-bold text-noite/70">{CONFIG.promocao ? "Hoje, na promoção:" : "Hoje:"}</p>
+              {PROMO && (
+                <p className="text-base text-noite/60">
+                  Preço normal: <s className="font-bold">{PRECO_ANTIGO}</s>
+                </p>
+              )}
+              <p className="mt-1 text-sm font-bold text-noite/70">{PROMO ? "Hoje, na promoção:" : "Hoje:"}</p>
               <p className="mt-1 text-[3.6rem] font-black leading-none tracking-tight text-noite">
-                {CONFIG.preco}
+                {ATIVA ? CONFIG.preco : CONFIG.precoAntigo}
                 <span className="ml-1 text-2xl">{CONFIG.moeda}</span>
               </p>
-              <span className="mt-3 inline-block rounded-full bg-[#E4F4EA] px-3 py-1 text-sm font-black text-[#23794A]">
-                Poupa {POUPA} {CONFIG.moeda} ({DESCONTO}% de desconto)
-              </span>
+              {PROMO && (
+                <span className="mt-3 inline-block rounded-full bg-[#E4F4EA] px-3 py-1 text-sm font-black text-[#23794A]">
+                  Poupa {POUPA} {CONFIG.moeda} ({DESCONTO}% de desconto)
+                </span>
+              )}
               <p className="mt-3 text-sm text-noite/60">Pagamento único · sem mensalidades</p>
             </div>
 
-            <Botao texto="SIM, QUERO O PLANO" />
+            <Botao texto="SIM! QUERO NOITES TRANQUILAS" />
           </div>
         </div>
       </section>
@@ -472,7 +560,7 @@ export default function Oferta() {
               </p>
             </div>
           </div>
-          <Botao texto="QUERO COMEÇAR HOJE" />
+          <Botao texto="QUERO COMEÇAR HOJE À NOITE" />
         </div>
       </section>
 
@@ -499,15 +587,15 @@ export default function Oferta() {
       >
         <div className="mx-auto flex max-w-md items-center gap-3">
           <div className="leading-tight text-white">
-            <p className="text-xs text-white/60 line-through">{PRECO_ANTIGO}</p>
+            {PROMO && <p className="text-xs text-white/60 line-through">{PRECO_ANTIGO}</p>}
             <p className="text-xl font-black text-lua">{PRECO}</p>
           </div>
           <button
             tabIndex={mostrarBarra ? 0 : -1}
-            onClick={() => comprar(perfilNome)}
-            className="cta-brilho min-h-[54px] flex-1 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-4 text-base font-black text-noite active:scale-[.98]"
+            onClick={irParaPagamento}
+            className="cta-batida cta-brilho min-h-[54px] flex-1 rounded-2xl bg-gradient-to-b from-[#FFD978] to-[#F2B33D] px-4 text-base font-black text-noite active:scale-[.98]"
           >
-            QUERO O MEU PLANO →
+            SIM, QUERO JÁ! <span className="cta-seta inline-block">→</span>
           </button>
         </div>
       </div>

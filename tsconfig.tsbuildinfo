@@ -1,1 +1,1 @@
-{"root":["./src/config.ts","./src/main.tsx","./src/components/Decor.tsx","./src/components/VSL.tsx","./src/lib/quiz.ts","./src/lib/track.ts","./src/lib/whatsapp.ts","./src/pages/Oferta.tsx","./src/pages/Quiz.tsx","./vite.config.ts"],"version":"5.9.3"}
+{"root":["./src/config.ts","./src/main.tsx","./src/components/Decor.tsx","./src/components/VSL.tsx","./src/lib/oferta.ts","./src/lib/quiz.ts","./src/lib/track.ts","./src/lib/whatsapp.ts","./src/pages/Oferta.tsx","./src/pages/Pagamento.tsx","./src/pages/Quiz.tsx","./vite.config.ts"],"version":"5.9.3"}

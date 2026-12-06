@@ -18,4 +18,50 @@ img { max-width: 100%; height: auto; }
 @keyframes pulsar { 0%,100% { box-shadow: 0 10px 30px -8px rgba(245,196,81,.75), 0 0 0 0 rgba(245,196,81,.45); } 50% { box-shadow: 0 10px 30px -8px rgba(245,196,81,.75), 0 0 0 10px rgba(245,196,81,0); } }
 .cta-pulsar { animation: pulsar 2.2s ease-in-out infinite; }
 .ceu-noite { background: radial-gradient(120% 70% at 50% 0%, #3B2F6E 0%, #1E2A4A 55%, #141C33 100%); }
-@media (prefers-reduced-motion: reduce) { .anim-estrela, .anim-lua, .anim-entrar, .cta-pulsar, .cta-brilho::after { animation: none; } }
+/* CTA Black Friday: moldura dourada animada + brilho a pulsar */
+.cta-bf { background: linear-gradient(120deg, #F2B33D, #FFF1BF, #C98F1F, #FFE08A, #F2B33D); background-size: 300% 300%; animation: moldura 4s linear infinite, pulsar-bf 2.2s ease-in-out infinite; }
+@keyframes moldura { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+@keyframes pulsar-bf { 0%,100% { box-shadow: 0 14px 40px -10px rgba(245,196,81,.7), 0 0 0 0 rgba(245,196,81,.5); } 50% { box-shadow: 0 14px 40px -10px rgba(245,196,81,.7), 0 0 0 12px rgba(245,196,81,0); } }
+/* urgência: abanão a cada 4s, seta a empurrar, mão a apontar */
+.cta-abanar { animation: moldura 4s linear infinite, pulsar-bf 2.2s ease-in-out infinite, abanar 2.6s ease-in-out infinite; }
+@keyframes abanar { 0%,78%,100% { transform: none; } 80% { transform: rotate(-2deg) scale(1.03); } 83% { transform: rotate(2deg) scale(1.03); } 86% { transform: rotate(-1.5deg) scale(1.03); } 89% { transform: rotate(1.5deg) scale(1.02); } 92% { transform: none; } }
+.cta-seta { animation: seta 1s ease-in-out infinite; }
+@keyframes seta { 0%,100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+.cta-mao { display: inline-block; animation: mao .9s ease-in-out infinite; }
+@keyframes mao { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+/* clique simulado (ciclo de 1.8s, tudo sincronizado):
+   dedo desce e carrega -> botão afunda -> onda no sítio do toque -> botão salta e abana */
+.cta-dedo { animation: dedo 1.8s ease-in-out infinite; }
+@keyframes dedo {
+  0%   { transform: translate(22px, 30px) rotate(-14deg); opacity: 0; }
+  12%  { opacity: 1; }
+  34%  { transform: translate(0, 0) rotate(-14deg) scale(1); }
+  42%  { transform: translate(0, 5px) rotate(-14deg) scale(.86); }
+  52%  { transform: translate(0, -2px) rotate(-14deg) scale(1); }
+  72%  { transform: translate(14px, 22px) rotate(-14deg); opacity: 1; }
+  85%,100% { transform: translate(22px, 30px) rotate(-14deg); opacity: 0; }
+}
+.cta-clique { animation: clique 1.8s ease-in-out infinite; transform-origin: center; }
+@keyframes clique {
+  0%,36% { transform: none; filter: none; }
+  42%  { transform: translateY(3px) scale(.93); filter: brightness(.9); }
+  52%  { transform: translateY(-3px) scale(1.07); filter: brightness(1.1); }
+  58%  { transform: scale(1.03) rotate(0); }
+  63%  { transform: scale(1.05) rotate(-4deg); }
+  68%  { transform: scale(1.05) rotate(4deg); }
+  73%  { transform: scale(1.04) rotate(-3.5deg); }
+  78%  { transform: scale(1.03) rotate(3deg); }
+  83%  { transform: scale(1.02) rotate(-1.5deg); }
+  88%,100% { transform: none; }
+}
+
+.cta-onda { opacity: 0; transform: scale(0); animation: onda 1.8s ease-out infinite; }
+@keyframes onda {
+  0%,40% { opacity: 0; transform: scale(0); }
+  42%  { opacity: .75; transform: scale(.3); }
+  75%,100% { opacity: 0; transform: scale(3.2); }
+}
+.cta-batida { animation: batida 1.3s ease-in-out infinite; }
+@keyframes batida { 0%,100% { transform: scale(1); } 15% { transform: scale(1.07); } 30% { transform: scale(.98); } 45% { transform: scale(1.05); } 60% { transform: scale(1); } }
+/* Só as decorações param com "menos animações"; o botão de compra mexe sempre. */
+@media (prefers-reduced-motion: reduce) { .anim-estrela, .anim-lua, .anim-entrar { animation: none; } }
