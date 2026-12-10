@@ -1,0 +1,36 @@
+// ============================================================
+//  CONFIG — altere apenas aqui.
+// ============================================================
+export const CONFIG = {
+  nomeProduto: "Bumbum Empinado em 21 Dias",
+  preco: 219,
+  precoAntigo: 900,
+  moeda: "MT",
+  // Oferta: X minutos a contar desde a 1.ª vez que esta pessoa abre a página.
+  // Nunca recomeça. Quando acaba, o preço passa a precoAntigo.
+  minutosOferta: 15,
+
+  // Número de WhatsApp: 258 + número, sem "+" nem espaços (ex.: "258852236070").
+  whatsapp: "2588XXXXXXXX",
+
+  // Links de pagamento (PaySuite). Vazio → abre o WhatsApp.
+  linksPagamento: {
+    emola: "",
+    mpesa: "",
+  },
+
+  // Depoimentos — exemplos ilustrativos. Trocar por reais.
+  depoimentos: [
+    { nome: "Neusa M.", cidade: "Maputo",  avatar: "/img/avatar-neusa.webp",
+      texto: "Sempre fiz agachamento sem ver resultado. Com a ordem certa, finalmente sinto o glúteo a trabalhar — e sem dor na lombar." },
+    { nome: "Dina C.",  cidade: "Matola",  avatar: "/img/avatar-dina.webp",
+      texto: "Faço depois de pôr os miúdos a dormir. 20 minutos cabem no meu dia e não preciso de sair de casa." },
+    { nome: "Amina S.", cidade: "Beira",   avatar: "/img/avatar-amina.webp",
+      texto: "O checklist de postura mudou tudo. Já uso vestidos que estavam no armário há meses." },
+    { nome: "Telma J.", cidade: "Nampula", avatar: "/img/avatar-telma.webp",
+      texto: "Nos dias corridos faço a versão de 10 min. O que me ajudou foi não desistir." },
+  ],
+} as const;
+
+export const avisoEtico =
+  "Resultados variam de pessoa para pessoa. Este programa não substitui acompanhamento médico. Consulte um médico se estiver grávida ou tiver lesões.";
