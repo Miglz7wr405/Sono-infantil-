@@ -6,21 +6,21 @@ import Urgencia from "../components/Urgencia";
 
 function titulo(q1?: string) {
   switch (q1) {
-    case "caido":    return "Bumbum caído? Em 21 dias fica empinado.";
-    case "quadrado": return "Bumbum quadrado? Em 21 dias fica redondo.";
-    case "flacido":  return "Bumbum flácido? Em 21 dias fica firme.";
-    case "mais":     return "Já tens bumbum — em 21 dias fica maior.";
+    case "caido":    return "Bumbum caído — em 21 dias fica empinado.";
+    case "quadrado": return "Bumbum quadrado — em 21 dias fica redondo.";
+    case "flacido":  return "Bumbum flácido — em 21 dias fica firme.";
+    case "mais":     return "Já tens algum — em 21 dias fica maior.";
     default:         return "Bumbum empinado em 21 dias — em casa.";
   }
 }
 
 export default function Oferta() {
   const r = lerRespostas();
-  const [preco, setPreco] = useState(precoAtual());
+  const [preco] = useState(precoAtual());
   const [t, setT] = useState(restante());
 
   useEffect(() => {
-    const i = setInterval(() => { setT(restante()); setPreco(precoAtual()); }, 1000);
+    const i = setInterval(() => { setT(restante()); }, 1000);
     return () => clearInterval(i);
   }, []);
 
@@ -29,137 +29,186 @@ export default function Oferta() {
   return (
     <>
       <Urgencia />
-      <div className="wrap">
 
-        {/* ============ HERO ============ */}
-        <div className="hero">
-          <div className="hero-kicker">🍑 BUMBUM EMPINADO · 21 DIAS</div>
-          <h1 className="hero-h1">{titulo(r.q1)}</h1>
-          <p className="hero-sub">
-            O método em casa, <b>20 minutos por dia</b>. Sem agachamento pesado,
-            sem academia, sem aparelhos.
+      <div className="wrapN">
+
+        {/* ===== Logo / marca ===== */}
+        <header className="brandN">
+          <span className="brand-mark">BE</span>
+          <span className="brand-name">Bumbum Empinado · 21 Dias</span>
+        </header>
+
+        {/* ===== HERO ===== */}
+        <section className="heroN">
+          <div className="hero-pre">MÉTODO ACS · ATIVAR · CONSTRUIR · ESCULPIR</div>
+          <h1 className="hero-ttl">{titulo(r.q1)}</h1>
+          <p className="hero-dek">
+            O método em casa, <b>20 minutos por dia</b>, sem agachamento pesado,
+            sem academia, sem aparelhos — por <b>{preco} {CONFIG.moeda}</b>.
           </p>
 
-          {/* VSL slot — definir CONFIG.vslUrl para ativar */}
+          {/* VSL */}
           {CONFIG.vslUrl ? (
-            <div className="vsl">
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                src={CONFIG.vslUrl}
-              />
-              <div className="vsl-dica">▶️ Toque para ver o método em 2 minutos</div>
+            <div className="vidN">
+              <video controls playsInline preload="metadata" src={CONFIG.vslUrl} />
             </div>
           ) : (
-            <div className="vsl placeholder">
-              <div className="vsl-ply">▶</div>
-              <div className="vsl-ttl">Vê o método em 2 minutos</div>
-              <div className="vsl-sub">Toca em <b>QUERO O MEU BUMBUM EMPINADO</b> para começar</div>
+            <div className="vidN placeholderN" role="button">
+              <div className="play">▶</div>
+              <div className="play-ttl">Vê o método em 2 minutos</div>
+              <div className="play-sub">Vídeo em preparação · lê abaixo para começar já</div>
             </div>
           )}
 
-          <Link to="/pagamento" className="cta big">
-            QUERO O MEU BUMBUM EMPINADO
+          <Link to="/pagamento" className="ctaN primary">
+            <span>QUERO O MEU PLANO</span>
+            <small>{preco} {CONFIG.moeda} · pagamento único</small>
           </Link>
-          <p className="garant-mini">🔒 e-Mola / M-Pesa • Garantia de 7 dias • Entrega no WhatsApp</p>
-        </div>
 
-        {/* ============ DOR ============ */}
-        <section className="bloco">
-          <p className="hint">ISTO JÁ TE ACONTECEU?</p>
-          <h2>Agachas há meses — e só a coxa cresce.</h2>
-          <ul className="dor">
-            <li><span>😩</span> Sentes vergonha de usar calça justa e vestido colado.</li>
-            <li><span>😤</span> Cansaste-te de ver o bumbum das outras no Instagram.</li>
-            <li><span>😢</span> A lombar dói antes do glúteo sentir qualquer coisa.</li>
-            <li><span>💸</span> Não tens tempo nem dinheiro para academia e personal.</li>
-          </ul>
-        </section>
-
-        {/* ============ PROMESSA / DESEJO ============ */}
-        <section className="bloco promessa">
-          <p className="hint">EM 21 DIAS</p>
-          <h2>Vais vestir aquela calça — e <span className="d">sentir a diferença</span>.</h2>
-          <ul className="desejo">
-            <li>✓ O espelho mostra uma curva que não havia.</li>
-            <li>✓ A roupa que estava guardada volta para o corpo.</li>
-            <li>✓ Olhas para trás na foto e sorris.</li>
-            <li>✓ O marido / namorado nota — <b>sem precisares dizer nada</b>.</li>
-          </ul>
-        </section>
-
-        {/* ============ MÉTODO ============ */}
-        <section className="bloco">
-          <p className="hint">O MÉTODO</p>
-          <h2>3 semanas. 1 plano simples.</h2>
-          <div className="metodo">
-            <div className="m"><b>1</b> <span>ATIVAR</span><p>Acordar o glúteo adormecido.</p></div>
-            <div className="m"><b>2</b> <span>CONSTRUIR</span><p>Volume e firmeza.</p></div>
-            <div className="m"><b>3</b> <span>ESCULPIR</span><p>Forma redonda e empinada.</p></div>
+          <div className="trust-row">
+            <div><b>+3.000</b><span>mulheres</span></div>
+            <div><b>21</b><span>dias</span></div>
+            <div><b>7d</b><span>garantia</span></div>
           </div>
         </section>
 
-        {/* ============ CTA MEIO ============ */}
-        <Link to="/pagamento" className="cta big">
-          COMEÇAR AGORA — {preco} {CONFIG.moeda}
-        </Link>
+        {/* ===== Dor ===== */}
+        <section className="secN">
+          <p className="eyebrow">Isto já te aconteceu?</p>
+          <h2 className="h2N">Agachas há meses — e só a coxa cresce.</h2>
 
-        {/* ============ O QUE RECEBE ============ */}
-        <section className="bloco receber">
-          <p className="hint">O QUE VAI RECEBER NO WHATSAPP</p>
-          <h2>Tudo dentro do telemóvel.</h2>
-          <ul className="itens-s">
-            <li>✓ Guia de 21 dias passo a passo (PDF)</li>
-            <li>✓ Vídeo curto de cada exercício</li>
-            <li>✓ Versão casa + versão academia</li>
-            <li>✓ Guia de alimentação moçambicana</li>
-            <li>✓ <b>BÓNUS:</b> treino de 10 min para dias corridos</li>
-            <li>✓ <b>BÓNUS:</b> checklist de postura (zero dor na lombar)</li>
+          <div className="painCards">
+            <div className="pCard"><span className="x">✗</span><p>Sentes vergonha de usar calça justa.</p></div>
+            <div className="pCard"><span className="x">✗</span><p>Vês o bumbum das outras no Instagram e queres sumir.</p></div>
+            <div className="pCard"><span className="x">✗</span><p>A lombar dói antes do glúteo sentir qualquer coisa.</p></div>
+            <div className="pCard"><span className="x">✗</span><p>Não tens tempo nem dinheiro para academia.</p></div>
+          </div>
+        </section>
+
+        {/* ===== Desejo ===== */}
+        <section className="secN desejoN">
+          <p className="eyebrow gold">Em 21 dias</p>
+          <h2 className="h2N">O espelho mostra uma curva que não havia.</h2>
+          <div className="wishCards">
+            <div className="wCard"><span className="v">✓</span><p>A calça que estava no armário volta a vestir.</p></div>
+            <div className="wCard"><span className="v">✓</span><p>A foto já mostra uma forma redonda e alta.</p></div>
+            <div className="wCard"><span className="v">✓</span><p>O corpo responde — vês antes de qualquer pessoa notar.</p></div>
+            <div className="wCard"><span className="v">✓</span><p>Mais confiança, menos a puxar a camisa para baixo.</p></div>
+          </div>
+        </section>
+
+        {/* ===== Método ===== */}
+        <section className="secN">
+          <p className="eyebrow">O método</p>
+          <h2 className="h2N">3 semanas. 1 plano simples.</h2>
+          <div className="stepsN">
+            <div className="stepN">
+              <div className="num">01</div>
+              <div className="w">Semana 1</div>
+              <div className="t">ATIVAR</div>
+              <p>Acordar o glúteo adormecido com 5 exercícios leves.</p>
+            </div>
+            <div className="stepN mid">
+              <div className="num">02</div>
+              <div className="w">Semana 2</div>
+              <div className="t">CONSTRUIR</div>
+              <p>Volume e firmeza com carga progressiva.</p>
+            </div>
+            <div className="stepN">
+              <div className="num">03</div>
+              <div className="w">Semana 3</div>
+              <div className="t">ESCULPIR</div>
+              <p>Forma redonda, lateral definida, bumbum alto.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== O que recebe ===== */}
+        <section className="secN">
+          <p className="eyebrow">O que entra no pacote</p>
+          <h2 className="h2N">Tudo dentro do telemóvel.</h2>
+          <ul className="packN">
+            <li><b>E-book completo (51 páginas)</b><span>Guia dia a dia + anatomia + alimentação</span></li>
+            <li><b>Plano de 21 dias passo a passo</b><span>Rotina diária de 20 min, exercício por exercício</span></li>
+            <li><b>Versão casa + versão academia</b><span>Para quem treina em qualquer sítio</span></li>
+            <li><b>Guia de alimentação moçambicana</b><span>Tabela de proteína + 10 receitas</span></li>
+            <li><b>Checklist de 21 dias</b><span>Para imprimir e colar no frigorífico</span></li>
+            <li><b>BÓNUS · Rotina de 10 min</b><span>Para dias corridos, sem perder resultado</span></li>
+            <li><b>BÓNUS · Checklist de postura</b><span>Zero dor na lombar</span></li>
           </ul>
         </section>
 
-        {/* ============ PREÇO ============ */}
-        <section className="precao">
-          <div className="de">De <s>{CONFIG.precoAntigo} {CONFIG.moeda}</s> por apenas</div>
-          <div className="val">{preco}<small>{CONFIG.moeda}</small></div>
-          <div className="dia">Pagamento único · menos de 11 MT por dia</div>
-          {!exp ? (
-            <div className="cron">⏰ Oferta termina em <b>{formatar(t)}</b></div>
-          ) : (
-            <div className="cron off">Oferta terminada — preço normal</div>
-          )}
-          <Link to="/pagamento" className="cta big branco">
-            QUERO AGORA — {preco} {CONFIG.moeda}
-          </Link>
-          <p className="min">🔒 e-Mola / M-Pesa · Entrega imediata no WhatsApp</p>
+        {/* ===== Caixa de preço — "ilha" ===== */}
+        <section className="priceIslandN">
+          <div className="pIn">
+            <div className="pIn-tag">OFERTA DE LANÇAMENTO</div>
+            {CONFIG.mostrarPrecoAntigo && (
+              <div className="pIn-de">De <s>{CONFIG.precoAntigo} {CONFIG.moeda}</s> por apenas</div>
+            )}
+            <div className="pIn-val">
+              <span className="num">{preco}</span>
+              <span className="cur">{CONFIG.moeda}</span>
+            </div>
+            <div className="pIn-dia">Pagamento único · acesso para sempre</div>
+            {!exp ? (
+              <div className="pIn-cron">
+                <span className="dot"></span>
+                Oferta termina em <b>{formatar(t)}</b>
+              </div>
+            ) : (
+              <div className="pIn-cron off">Oferta terminada — preço mantém-se por tempo limitado</div>
+            )}
+            <Link to="/pagamento" className="ctaN primary big">
+              <span>COMPRAR AGORA</span>
+              <small>e-Mola / M-Pesa</small>
+            </Link>
+            <div className="pIn-meios">
+              <span>e-Mola</span><em>·</em><span>M-Pesa</span><em>·</em><span>WhatsApp</span>
+            </div>
+          </div>
         </section>
 
-        {/* ============ GARANTIA ============ */}
-        <section className="garantia2">
-          <div className="sel">7</div>
+        {/* ===== Garantia ===== */}
+        <section className="guaranteeN">
+          <div className="seal">
+            <div className="s1">7</div>
+            <div className="s2">DIAS</div>
+          </div>
           <div>
-            <b>Garantia de 7 dias.</b>
-            <p>Se não gostar, manda uma mensagem no WhatsApp e devolvemos o dinheiro. Sem perguntas.</p>
+            <h3 className="gttl">Garantia incondicional.</h3>
+            <p>Se não gostar nos primeiros 7 dias, mande uma mensagem no WhatsApp e devolvemos o dinheiro. Sem perguntas, sem formulários.</p>
           </div>
         </section>
 
-        {/* ============ CTA FINAL ============ */}
-        <Link to="/pagamento" className="cta big">
-          SIM, QUERO O MEU PLANO ▸
-        </Link>
-        <p className="min centro">Entrega imediata · acesso para sempre</p>
+        {/* ===== Mini FAQ ===== */}
+        <section className="secN">
+          <p className="eyebrow">Perguntas rápidas</p>
+          <div className="qaN">
+            <div><b>Preciso de aparelhos?</b><p>Não. Zero. Tapete e espaço para se deitar.</p></div>
+            <div><b>Como recebo?</b><p>No WhatsApp, imediatamente após o pagamento.</p></div>
+            <div><b>Funciona para quem é magra?</b><p>Sim. O método é para construir volume e forma — não para emagrecer.</p></div>
+            <div><b>Funciona para +40 anos?</b><p>Sim. Pode treinar com um dia extra de descanso.</p></div>
+          </div>
+        </section>
 
-        <p className="rodape">{avisoEtico}</p>
+        {/* ===== CTA Final ===== */}
+        <section className="finalCtaN">
+          <h3>Começa hoje. Em 21 dias vês a diferença no espelho.</h3>
+          <Link to="/pagamento" className="ctaN primary big">
+            <span>SIM, QUERO O MEU PLANO</span>
+            <small>{preco} {CONFIG.moeda} · Garantia de 7 dias</small>
+          </Link>
+          <p className="pequenoN">🔒 Pagamento seguro · Entrega imediata no WhatsApp</p>
+        </section>
+
+        <p className="footerN">{avisoEtico}</p>
       </div>
 
-      {/* Sticky CTA permanente no fundo */}
-      <div className="stickyCta on">
-        <div className="inner">
-          <Link to="/pagamento" className="cta big">
-            QUERO AGORA — {preco} {CONFIG.moeda} ▸
-          </Link>
-        </div>
+      {/* Sticky CTA no fundo */}
+      <div className="stickyN">
+        <Link to="/pagamento" className="ctaN primary">
+          <span>COMPRAR — {preco} {CONFIG.moeda}</span>
+        </Link>
       </div>
     </>
   );

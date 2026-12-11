@@ -38,7 +38,7 @@ const PERGUNTAS: Pergunta[] = [
 
 export default function Quiz() {
   const nav = useNavigate();
-  const [passo, setPasso] = useState(-1); // -1 = intro, 0..4 = perguntas, 5 = análise
+  const [passo, setPasso] = useState(0); // 0..4 = perguntas, 5 = análise
   const [resp, setResp] = useState(lerRespostas);
   const [prog, setProg] = useState(0);
 
@@ -52,35 +52,6 @@ export default function Quiz() {
   function escolher(k: string, v: string) {
     const novo = { ...resp, [k]: v }; setResp(novo); salvarRespostas(novo);
     setTimeout(() => setPasso((p) => p + 1), 180);
-  }
-
-  // intro — sem imagem genérica: só o essencial
-  if (passo === -1) {
-    return (
-      <div className="wrap">
-        <div className="topo-logo"><span className="pt">🍑</span> Bumbum Empinado</div>
-
-        <div className="quiz-intro">
-          <div className="peach-xl">🍑</div>
-          <h1>
-            Descobre em <span className="d1">1 minuto</span> porque o teu bumbum <span className="d2">não cresce</span>
-            <br/>— e recebe o plano certo para o <u>TEU</u> corpo.
-          </h1>
-          <p className="intro-sub">Teste grátis · 5 perguntas · resultado na hora</p>
-
-          <div className="intro-chips">
-            <span>✓ Em casa</span>
-            <span>✓ 20 min/dia</span>
-            <span>✓ Sem aparelhos</span>
-          </div>
-
-          <button className="cta big" onClick={() => setPasso(0)}>
-            COMEÇAR O TESTE ▸
-          </button>
-          <p className="intro-prova">⭐ +3.000 mulheres já fizeram o teste</p>
-        </div>
-      </div>
-    );
   }
 
   if (passo === 5) {

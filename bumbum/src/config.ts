@@ -3,9 +3,10 @@
 // ============================================================
 export const CONFIG = {
   nomeProduto: "Bumbum Empinado em 21 Dias",
-  preco: 219,
-  precoAntigo: 900,
+  preco: 180,
+  precoAntigo: 350,
   moeda: "MT",
+  mostrarPrecoAntigo: false, // true → mostra "de 350 MT riscado". false → só 180 limpo.
   // Oferta: X minutos a contar desde a 1.ª vez que esta pessoa abre a página.
   // Nunca recomeça. Quando acaba, o preço passa a precoAntigo.
   minutosOferta: 15,

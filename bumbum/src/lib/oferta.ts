@@ -31,7 +31,7 @@ export function expirada(): boolean {
 }
 
 export function precoAtual(): number {
-  return expirada() ? CONFIG.precoAntigo : CONFIG.preco;
+  return CONFIG.preco;
 }
 
 // quiz
