@@ -3,44 +3,22 @@ import { Link } from "react-router-dom";
 import { CONFIG, avisoEtico } from "../config";
 import { expirada, formatar, lerRespostas, precoAtual, restante } from "../lib/oferta";
 import Urgencia from "../components/Urgencia";
-import Reveal from "../components/Reveal";
 
-function tituloGluteo(q1?: string) {
+function titulo(q1?: string) {
   switch (q1) {
-    case "caido":     return "Glúteo caído — tem solução 💪";
-    case "quadrado":  return "Glúteo quadrado — precisa de redondeza 💪";
-    case "flacido":   return "Glúteo flácido — precisa de firmeza 💪";
-    case "mais":      return "Glúteo pronto a crescer mais 💪";
-    default:          return "O seu plano está pronto 💪";
+    case "caido":    return "Bumbum caído? Em 21 dias fica empinado.";
+    case "quadrado": return "Bumbum quadrado? Em 21 dias fica redondo.";
+    case "flacido":  return "Bumbum flácido? Em 21 dias fica firme.";
+    case "mais":     return "Já tens bumbum — em 21 dias fica maior.";
+    default:         return "Bumbum empinado em 21 dias — em casa.";
   }
-}
-function textoResultado(q1?: string, q3?: string, q4?: string, q5?: string) {
-  const dor = q3 === "sem-resultado"
-    ? "O problema não é o seu corpo: é que o movimento vai para as pernas e para a lombar — e não para o glúteo. "
-    : q3 === "desisti"
-    ? "Desistir é o mais comum: a primeira semana é dura porque o glúteo ainda está adormecido. "
-    : "Começar do zero é a melhor posição: não tem vícios de postura a corrigir. ";
-  const tempo = q4 === "10" ? "No seu tempo de 10 min há uma rotina curta e eficiente. " : q4 === "20" ? "Vinte minutos é o sweet spot deste plano. " : "Com 30 minutos vai poder incluir a versão ginásio. ";
-  const desejo = q5 === "roupa" ? "para começar a usar as calças que estão no armário." :
-                 q5 === "praia" ? "para se sentir bem à beira-mar ou na piscina." :
-                 q5 === "bonita" ? "para se sentir bonita e segura no seu corpo." :
-                 "para sentir tudo isto ao mesmo tempo.";
-  const _q1 = q1; void _q1;
-  return `${dor}${tempo}O seu plano usa a ordem certa dos exercícios ${desejo}`;
 }
 
 export default function Oferta() {
   const r = lerRespostas();
-  const [showSticky, setSticky] = useState(false);
   const [preco, setPreco] = useState(precoAtual());
   const [t, setT] = useState(restante());
 
-  useEffect(() => {
-    const on = () => setSticky(window.scrollY > 500);
-    window.addEventListener("scroll", on, { passive: true });
-    on();
-    return () => window.removeEventListener("scroll", on);
-  }, []);
   useEffect(() => {
     const i = setInterval(() => { setT(restante()); setPreco(precoAtual()); }, 1000);
     return () => clearInterval(i);
@@ -52,188 +30,137 @@ export default function Oferta() {
     <>
       <Urgencia />
       <div className="wrap">
-        <div className="topo-logo"><span className="pt">🍑</span> Bumbum Empinado</div>
 
-        {/* ===== Resultado ===== */}
-        <Reveal>
-          <div className="resultado">
-            <div className="tag">O SEU RESULTADO</div>
-            <h2>{tituloGluteo(r.q1)}</h2>
-            <p>{textoResultado(r.q1, r.q3, r.q4, r.q5)}</p>
-          </div>
-        </Reveal>
+        {/* ============ HERO ============ */}
+        <div className="hero">
+          <div className="hero-kicker">🍑 BUMBUM EMPINADO · 21 DIAS</div>
+          <h1 className="hero-h1">{titulo(r.q1)}</h1>
+          <p className="hero-sub">
+            O método em casa, <b>20 minutos por dia</b>. Sem agachamento pesado,
+            sem academia, sem aparelhos.
+          </p>
 
-        <Reveal>
-          <Link to="/pagamento" className="cta">QUERO O MEU PLANO ▸</Link>
-          <p className="cta-sub">🔒 Pagamento seguro e-Mola / M-Pesa • Entrega imediata no WhatsApp</p>
-        </Reveal>
-
-        {/* ===== Dor ===== */}
-        <div className="sec">
-          <Reveal>
-            <p className="hint">ISTO ACONTECE CONSIGO?</p>
-            <h2>As 5 coisas que doem todos os dias</h2>
-            <ul className="lista-dor">
-              <li>Evita calças justas e vestidos colados.</li>
-              <li>Agacha há meses, mas só as pernas crescem.</li>
-              <li>Sente dor na lombar quando treina em casa.</li>
-              <li>Tem vergonha no espelho ou na praia.</li>
-              <li>Não tem tempo nem dinheiro para ginásio e personal.</li>
-            </ul>
-          </Reveal>
-        </div>
-
-        {/* ===== Mecanismo ===== */}
-        <Reveal>
-          <div className="mecan">
-            <p className="hint">O MOTIVO</p>
-            <h3>O erro que 9 em cada 10 mulheres cometem</h3>
-            <p style={{ marginTop: 10, color: "#f1e1ea", fontSize: 15 }}>
-              A maioria começa pelo agachamento — e o esforço vai todo para as coxas e para a lombar. O glúteo não é ativado antes, por isso não cresce. O plano de 21 dias usa a <b style={{ color: "#ffc83d" }}>ordem certa</b>: ativar primeiro, só depois construir, e no fim esculpir.
-            </p>
-            <div className="semanas">
-              <div className="semana"><div className="n">1</div><div className="t">Ativar</div><p>Acordar o glúteo que está desligado.</p></div>
-              <div className="semana"><div className="n">2</div><div className="t">Construir</div><p>Volume e carga progressiva.</p></div>
-              <div className="semana"><div className="n">3</div><div className="t">Esculpir</div><p>Forma redonda e firme.</p></div>
+          {/* VSL slot — definir CONFIG.vslUrl para ativar */}
+          {CONFIG.vslUrl ? (
+            <div className="vsl">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                src={CONFIG.vslUrl}
+              />
+              <div className="vsl-dica">▶️ Toque para ver o método em 2 minutos</div>
             </div>
-          </div>
-        </Reveal>
-
-        {/* ===== Exercícios ===== */}
-        <div className="sec">
-          <Reveal>
-            <p className="hint">OS EXERCÍCIOS</p>
-            <h2>5 movimentos simples. Resultados reais.</h2>
-            <div className="ex-grid">
-              {[
-                ["/img/exercicio-ponte.webp", "Ponte de glúteo"],
-                ["/img/exercicio-sumo.webp", "Agachamento sumô"],
-                ["/img/exercicio-coice.webp", "Coice (kickback)"],
-                ["/img/exercicio-abducao.webp", "Abdução lateral"],
-                ["/img/exercicio-afundo.webp", "Afundo / passada"],
-              ].map(([src, nome]) => (
-                <div className="ex-cel" key={nome}>
-                  <img src={src} alt={nome} loading="lazy" />
-                  <div className="n">{nome}</div>
-                </div>
-              ))}
+          ) : (
+            <div className="vsl placeholder">
+              <div className="vsl-ply">▶</div>
+              <div className="vsl-ttl">Vê o método em 2 minutos</div>
+              <div className="vsl-sub">Toca em <b>QUERO O MEU BUMBUM EMPINADO</b> para começar</div>
             </div>
-          </Reveal>
+          )}
+
+          <Link to="/pagamento" className="cta big">
+            QUERO O MEU BUMBUM EMPINADO
+          </Link>
+          <p className="garant-mini">🔒 e-Mola / M-Pesa • Garantia de 7 dias • Entrega no WhatsApp</p>
         </div>
 
-        {/* ===== CTA meio ===== */}
-        <Reveal>
-          <Link to="/pagamento" className="cta rosa">COMEÇAR O MEU PLANO ▸</Link>
-        </Reveal>
+        {/* ============ DOR ============ */}
+        <section className="bloco">
+          <p className="hint">ISTO JÁ TE ACONTECEU?</p>
+          <h2>Agachas há meses — e só a coxa cresce.</h2>
+          <ul className="dor">
+            <li><span>😩</span> Sentes vergonha de usar calça justa e vestido colado.</li>
+            <li><span>😤</span> Cansaste-te de ver o bumbum das outras no Instagram.</li>
+            <li><span>😢</span> A lombar dói antes do glúteo sentir qualquer coisa.</li>
+            <li><span>💸</span> Não tens tempo nem dinheiro para academia e personal.</li>
+          </ul>
+        </section>
 
-        {/* ===== O que recebe ===== */}
-        <div className="sec">
-          <Reveal>
-            <div className="produto">
-              <p className="hint">O QUE VAI RECEBER HOJE</p>
-              <h2 style={{ color: "#ffc83d" }}>{CONFIG.nomeProduto}</h2>
-              <img src="/img/mockup-produto.webp" alt="Mockup do produto" loading="lazy" />
-              <div className="itens">
-                <div className="item"><span className="ok">✓</span><div><b>Plano de 21 dias passo a passo</b><span className="v">Valor: 400 MT</span></div></div>
-                <div className="item"><span className="ok">✓</span><div><b>Vídeos curtos de cada exercício</b><span className="v">Valor: 300 MT</span></div></div>
-                <div className="item"><span className="ok">✓</span><div><b>Versão casa + versão ginásio</b><span className="v">Valor: 200 MT</span></div></div>
-                <div className="item"><span className="ok">✓</span><div><b>Guia de alimentação moçambicana (matapa, feijão, ovos, peixe, amendoim)</b><span className="v">Valor: 250 MT</span></div></div>
-                <div className="item"><span className="ok">✓</span><div><b>BÓNUS: treino de 10 min para dias corridos</b><span className="v">Valor: 150 MT</span></div></div>
-                <div className="item"><span className="ok">✓</span><div><b>BÓNUS: checklist de postura (nada de dor na lombar)</b><span className="v">Valor: 100 MT</span></div></div>
-              </div>
-              <p style={{ marginTop: 16, fontSize: 14, color: "#ff9ac4" }}>Total: <s>1.400 MT</s> — hoje por apenas…</p>
-            </div>
-          </Reveal>
-        </div>
+        {/* ============ PROMESSA / DESEJO ============ */}
+        <section className="bloco promessa">
+          <p className="hint">EM 21 DIAS</p>
+          <h2>Vais vestir aquela calça — e <span className="d">sentir a diferença</span>.</h2>
+          <ul className="desejo">
+            <li>✓ O espelho mostra uma curva que não havia.</li>
+            <li>✓ A roupa que estava guardada volta para o corpo.</li>
+            <li>✓ Olhas para trás na foto e sorris.</li>
+            <li>✓ O marido / namorado nota — <b>sem precisares dizer nada</b>.</li>
+          </ul>
+        </section>
 
-        {/* ===== Preço ===== */}
-        <Reveal>
-          <div className="preco-box">
-            <p className="de">{CONFIG.precoAntigo} {CONFIG.moeda}</p>
-            <div className="por">{preco}<small>{CONFIG.moeda}</small></div>
-            <p className="dia">Pagamento único • menos de 11 MT por dia</p>
-            {!exp && <p className="conta">⏰ Oferta termina em <b>{formatar(t)}</b></p>}
-            <Link to="/pagamento" className="cta">QUERO O MEU BUMBUM EMPINADO ▸</Link>
-            <p className="cta-sub" style={{ color: "#fff" }}>🔒 Pagamento seguro e-Mola / M-Pesa</p>
+        {/* ============ MÉTODO ============ */}
+        <section className="bloco">
+          <p className="hint">O MÉTODO</p>
+          <h2>3 semanas. 1 plano simples.</h2>
+          <div className="metodo">
+            <div className="m"><b>1</b> <span>ATIVAR</span><p>Acordar o glúteo adormecido.</p></div>
+            <div className="m"><b>2</b> <span>CONSTRUIR</span><p>Volume e firmeza.</p></div>
+            <div className="m"><b>3</b> <span>ESCULPIR</span><p>Forma redonda e empinada.</p></div>
           </div>
-        </Reveal>
+        </section>
 
-        {/* ===== Depoimentos ===== */}
-        <div className="sec">
-          <Reveal>
-            <p className="hint">O QUE DIZEM</p>
-            <h2>Mulheres como você</h2>
-            {CONFIG.depoimentos.map((d) => (
-              <div className="dep" key={d.nome}>
-                <div className="cab">
-                  <img src={d.avatar} alt={d.nome} loading="lazy" />
-                  <div>
-                    <b>{d.nome}</b>
-                    <span className="c">{d.cidade}</span>
-                    <div className="st">★★★★★</div>
-                  </div>
-                </div>
-                <p>“{d.texto}”</p>
-              </div>
-            ))}
-            <p className="pequeno">Exemplos ilustrativos enquanto recolhemos os relatos de novas clientes.</p>
-          </Reveal>
-        </div>
+        {/* ============ CTA MEIO ============ */}
+        <Link to="/pagamento" className="cta big">
+          COMEÇAR AGORA — {preco} {CONFIG.moeda}
+        </Link>
 
-        {/* ===== Garantia ===== */}
-        <Reveal>
-          <div className="garantia">
-            <div className="sel">✓</div>
-            <div>
-              <b>Garantia de 7 dias.</b>
-              <p style={{ marginTop: 6, fontSize: 14, color: "#f1e1ea" }}>Se não gostar, basta mandar uma mensagem no WhatsApp e devolvemos o seu dinheiro. Sem perguntas.</p>
-            </div>
+        {/* ============ O QUE RECEBE ============ */}
+        <section className="bloco receber">
+          <p className="hint">O QUE VAI RECEBER NO WHATSAPP</p>
+          <h2>Tudo dentro do telemóvel.</h2>
+          <ul className="itens-s">
+            <li>✓ Guia de 21 dias passo a passo (PDF)</li>
+            <li>✓ Vídeo curto de cada exercício</li>
+            <li>✓ Versão casa + versão academia</li>
+            <li>✓ Guia de alimentação moçambicana</li>
+            <li>✓ <b>BÓNUS:</b> treino de 10 min para dias corridos</li>
+            <li>✓ <b>BÓNUS:</b> checklist de postura (zero dor na lombar)</li>
+          </ul>
+        </section>
+
+        {/* ============ PREÇO ============ */}
+        <section className="precao">
+          <div className="de">De <s>{CONFIG.precoAntigo} {CONFIG.moeda}</s> por apenas</div>
+          <div className="val">{preco}<small>{CONFIG.moeda}</small></div>
+          <div className="dia">Pagamento único · menos de 11 MT por dia</div>
+          {!exp ? (
+            <div className="cron">⏰ Oferta termina em <b>{formatar(t)}</b></div>
+          ) : (
+            <div className="cron off">Oferta terminada — preço normal</div>
+          )}
+          <Link to="/pagamento" className="cta big branco">
+            QUERO AGORA — {preco} {CONFIG.moeda}
+          </Link>
+          <p className="min">🔒 e-Mola / M-Pesa · Entrega imediata no WhatsApp</p>
+        </section>
+
+        {/* ============ GARANTIA ============ */}
+        <section className="garantia2">
+          <div className="sel">7</div>
+          <div>
+            <b>Garantia de 7 dias.</b>
+            <p>Se não gostar, manda uma mensagem no WhatsApp e devolvemos o dinheiro. Sem perguntas.</p>
           </div>
-        </Reveal>
+        </section>
 
-        {/* ===== FAQ ===== */}
-        <div className="sec">
-          <Reveal>
-            <p className="hint">PERGUNTAS FREQUENTES</p>
-            <h2>As dúvidas mais comuns</h2>
-            <Faq />
-          </Reveal>
-        </div>
-
-        {/* ===== CTA final ===== */}
-        <Reveal>
-          <Link to="/pagamento" className="cta">COMEÇAR AGORA — {preco} {CONFIG.moeda}</Link>
-          <p className="cta-sub">⭐ +3.000 mulheres já fizeram o teste  •  Garantia de 7 dias</p>
-        </Reveal>
+        {/* ============ CTA FINAL ============ */}
+        <Link to="/pagamento" className="cta big">
+          SIM, QUERO O MEU PLANO ▸
+        </Link>
+        <p className="min centro">Entrega imediata · acesso para sempre</p>
 
         <p className="rodape">{avisoEtico}</p>
       </div>
 
-      {/* sticky bottom */}
-      <div className={`stickyCta ${showSticky ? "on" : ""}`}>
+      {/* Sticky CTA permanente no fundo */}
+      <div className="stickyCta on">
         <div className="inner">
-          <Link to="/pagamento" className="cta">QUERO O MEU PLANO — {preco} {CONFIG.moeda}</Link>
+          <Link to="/pagamento" className="cta big">
+            QUERO AGORA — {preco} {CONFIG.moeda} ▸
+          </Link>
         </div>
       </div>
     </>
   );
-}
-
-function Faq() {
-  const [abra, setAbra] = useState<number | null>(0);
-  const itens: { q: string; a: string }[] = [
-    { q: "Funciona para quem é magra?", a: "Sim. O programa foi feito para quem quer VOLUME e firmeza. Começa a ativar o glúteo que não está a crescer e junta uma alimentação simples para ajudar." },
-    { q: "Preciso de ginásio ou aparelhos?", a: "Não. O programa é em casa, sem aparelhos. Inclui também a versão ginásio, se quiser." },
-    { q: "Em quanto tempo vou ver diferença?", a: "A maioria nota o glúteo mais firme nas primeiras 2 a 3 semanas. Os resultados variam de pessoa para pessoa, de acordo com o treino e a alimentação." },
-    { q: "Como recebo o guia?", a: "Pelo WhatsApp, assim que o pagamento for confirmado. É um PDF + vídeos curtos de cada exercício." },
-    { q: "Como pago?", a: "e-Mola ou M-Pesa, pagamento único. Acesso para sempre." },
-  ];
-  return <>{itens.map((it, i) => (
-    <div className={`faq-item ${abra === i ? "open" : ""}`} key={i}>
-      <button className="faq-q" onClick={() => setAbra(abra === i ? null : i)}>
-        <span>{it.q}</span><span className="ic">+</span>
-      </button>
-      <div className="faq-a">{it.a}</div>
-    </div>
-  ))}</>;
 }

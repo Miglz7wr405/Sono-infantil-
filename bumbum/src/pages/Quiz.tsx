@@ -42,7 +42,6 @@ export default function Quiz() {
   const [resp, setResp] = useState(lerRespostas);
   const [prog, setProg] = useState(0);
 
-  // barra "a analisar"
   useEffect(() => {
     if (passo !== 5) return;
     let v = 0;
@@ -55,29 +54,35 @@ export default function Quiz() {
     setTimeout(() => setPasso((p) => p + 1), 180);
   }
 
-  // intro
+  // intro — sem imagem genérica: só o essencial
   if (passo === -1) {
     return (
       <div className="wrap">
         <div className="topo-logo"><span className="pt">🍑</span> Bumbum Empinado</div>
-        <h1 style={{ marginTop: 18 }}>Descubra em <span style={{ color: "#ffc83d" }}>1 minuto</span> porque o seu bumbum não cresce — e o plano certo para o <span style={{ color: "#ff2e7e" }}>SEU</span> corpo</h1>
-        <p style={{ color: "#f1e1ea", marginTop: 14, fontSize: 16 }}>Teste grátis • 5 perguntas • resultado na hora.</p>
 
-        <div className="hero-card" style={{ marginTop: 20 }}>
-          <img src="/img/hero-ponte.webp" alt="Mulher a treinar glúteos em casa" />
+        <div className="quiz-intro">
+          <div className="peach-xl">🍑</div>
+          <h1>
+            Descobre em <span className="d1">1 minuto</span> porque o teu bumbum <span className="d2">não cresce</span>
+            <br/>— e recebe o plano certo para o <u>TEU</u> corpo.
+          </h1>
+          <p className="intro-sub">Teste grátis · 5 perguntas · resultado na hora</p>
+
+          <div className="intro-chips">
+            <span>✓ Em casa</span>
+            <span>✓ 20 min/dia</span>
+            <span>✓ Sem aparelhos</span>
+          </div>
+
+          <button className="cta big" onClick={() => setPasso(0)}>
+            COMEÇAR O TESTE ▸
+          </button>
+          <p className="intro-prova">⭐ +3.000 mulheres já fizeram o teste</p>
         </div>
-
-        <div style={{ marginTop: 22 }}>
-          <button className="cta" onClick={() => setPasso(0)}>COMEÇAR O TESTE ▸</button>
-          <p className="cta-sub">⭐ +3.000 mulheres já fizeram o teste</p>
-        </div>
-
-        <div className="pequeno" style={{ marginTop: 26 }}>✓ Em casa  •  ✓ 20 min/dia  •  ✓ Sem aparelhos</div>
       </div>
     );
   }
 
-  // análise
   if (passo === 5) {
     const linhas = [
       "A analisar o seu tipo de glúteo…",
@@ -103,7 +108,6 @@ export default function Quiz() {
     );
   }
 
-  // pergunta
   const p = PERGUNTAS[passo];
   const pct = ((passo + 1) / PERGUNTAS.length) * 100;
   return (

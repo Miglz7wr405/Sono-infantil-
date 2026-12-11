@@ -19,6 +19,10 @@ export const CONFIG = {
     mpesa: "",
   },
 
+  // Vídeo de vendas (VSL). Substitua pelo URL do vídeo (ex.: /video/vsl.mp4 ou um link do YouTube/Vimeo).
+  // Deixe "" enquanto não houver vídeo — mostra um placeholder elegante em vez de um player partido.
+  vslUrl: "",
+
   // Depoimentos — exemplos ilustrativos. Trocar por reais.
   depoimentos: [
     { nome: "Neusa M.", cidade: "Maputo",  avatar: "/img/avatar-neusa.webp",
