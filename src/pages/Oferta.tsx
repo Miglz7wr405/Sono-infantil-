@@ -3,8 +3,9 @@ import { CONFIG, IMAGENS, TESTEMUNHOS } from "../config";
 import VSL from "../components/VSL";
 import { Estrelas, Logo } from "../components/Decor";
 import { IDADES, PERFIS, isIdade, isPerfil, lerRespostas, type Idade, type Perfil } from "../lib/quiz";
-// O botão de compra leva à página /pagamento (e-Mola / M-Pesa).
-const irParaPagamento = () => window.location.assign("/pagamento");
+// O botão de compra leva direto ao checkout.
+const CHECKOUT = "https://checkout.escalepay.com/1317348";
+const irParaPagamento = () => window.location.assign(CHECKOUT);
 import { evento } from "../lib/track";
 import { fimOferta } from "../lib/oferta";
 

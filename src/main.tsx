@@ -6,21 +6,17 @@ import "./index.css";
 
 // A página de vendas é carregada à parte, para o quiz abrir mais depressa.
 const Oferta = lazy(() => import("./pages/Oferta"));
-const Pagamento = lazy(() => import("./pages/Pagamento"));
 
 iniciarPixels();
 
 const caminho = window.location.pathname.replace(/\/+$/, "");
 const naOferta = caminho === "/oferta";
-const noPagamento = caminho === "/pagamento";
+// A antiga página /pagamento foi retirada: quem lá chegar vai direto ao checkout.
+if (caminho === "/pagamento") window.location.replace("https://checkout.escalepay.com/1317348");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {noPagamento ? (
-      <Suspense fallback={<div className="min-h-screen bg-noite" />}>
-        <Pagamento />
-      </Suspense>
-    ) : naOferta ? (
+    {naOferta ? (
       <Suspense fallback={<div className="min-h-screen bg-creme" />}>
         <Oferta />
       </Suspense>
