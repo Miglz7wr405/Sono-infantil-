@@ -380,3 +380,5 @@ ul.itens-s li b{color:#ffc83d}
 
 .mockN{margin:20px 0 4px;text-align:center}
 .mockN img{width:100%;max-width:330px;margin:0 auto;border-radius:18px;filter:drop-shadow(0 22px 44px rgba(255,46,126,.3))}
+.vidN{aspect-ratio:9/16;max-height:560px}
+.vidN-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(15,4,16,.82);border:1px solid rgba(255,210,117,.35);color:#ffd275;font-family:Montserrat;font-weight:700;font-size:12.5px;letter-spacing:.06em;padding:7px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}

@@ -50,7 +50,14 @@ export default function Oferta() {
           {/* VSL (quando houver) — senão, imagem forte do método */}
           {CONFIG.vslUrl ? (
             <div className="vidN">
-              <video controls playsInline preload="metadata" src={CONFIG.vslUrl} />
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster="/video/vsl-poster.jpg"
+                src={CONFIG.vslUrl}
+              />
+              <span className="vidN-hint">▶ Toca para ouvir · 1 minuto</span>
             </div>
           ) : (
             <figure className="heroImgN">
