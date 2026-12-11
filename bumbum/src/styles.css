@@ -360,3 +360,23 @@ ul.itens-s li b{color:#ffc83d}
 .rev.on{opacity:1;transform:none}
 .hint{color:#ff9ac4;font-size:12.5px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;margin-bottom:8px}
 .pequeno{font-size:12px;color:#a888a0;margin-top:8px;text-align:center;line-height:1.5}
+
+/* =================================================================
+   OFERTA v3.1 — imagens reais na página
+   ================================================================= */
+.heroImgN{position:relative;margin:22px 0 20px;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,210,117,.25)}
+.heroImgN img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.heroImgN figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 16px;display:flex;flex-direction:column;gap:2px;background:linear-gradient(180deg,transparent,rgba(15,4,16,.92))}
+.heroImgN figcaption b{font-family:Montserrat;font-weight:900;font-size:21px;color:#ffd275;letter-spacing:-.02em}
+.heroImgN figcaption span{font-size:13px;color:#ffe9d1;letter-spacing:.04em}
+
+.exoN{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.exoN figure{margin:0;background:#1a0618;border:1px solid rgba(255,46,126,.14);border-radius:14px;overflow:hidden}
+.exoN figure img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.exoN figcaption{padding:10px 12px;font-family:Montserrat;font-weight:700;font-size:13px;color:#ffe9d1}
+.exoN .exoMais{display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(150deg,rgba(255,210,117,.14),rgba(255,46,126,.1));border-color:rgba(255,210,117,.3);padding:18px 12px}
+.exoN .exoMais b{display:block;font-family:Montserrat;font-weight:900;font-size:34px;color:#ffd275;line-height:1}
+.exoN .exoMais span{display:block;font-size:12.5px;color:#ffe9d1;margin-top:4px;line-height:1.3}
+
+.mockN{margin:20px 0 4px;text-align:center}
+.mockN img{width:100%;max-width:330px;margin:0 auto;border-radius:18px;filter:drop-shadow(0 22px 44px rgba(255,46,126,.3))}

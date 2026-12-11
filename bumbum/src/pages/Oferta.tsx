@@ -47,17 +47,19 @@ export default function Oferta() {
             sem academia, sem aparelhos — por <b>{preco} {CONFIG.moeda}</b>.
           </p>
 
-          {/* VSL */}
+          {/* VSL (quando houver) — senão, imagem forte do método */}
           {CONFIG.vslUrl ? (
             <div className="vidN">
               <video controls playsInline preload="metadata" src={CONFIG.vslUrl} />
             </div>
           ) : (
-            <div className="vidN placeholderN" role="button">
-              <div className="play">▶</div>
-              <div className="play-ttl">Vê o método em 2 minutos</div>
-              <div className="play-sub">Vídeo em preparação · lê abaixo para começar já</div>
-            </div>
+            <figure className="heroImgN">
+              <img src="/img/hero-ponte.webp" alt="Mulher a fazer o exercício de ponte de glúteo em casa" />
+              <figcaption>
+                <b>20 minutos por dia</b>
+                <span>Em casa · no chão · sem aparelhos</span>
+              </figcaption>
+            </figure>
           )}
 
           <Link to="/pagamento" className="ctaN primary">
@@ -123,10 +125,27 @@ export default function Oferta() {
           </div>
         </section>
 
+        {/* ===== Exercícios ===== */}
+        <section className="secN">
+          <p className="eyebrow">Os exercícios</p>
+          <h2 className="h2N">5 movimentos. Todos no chão de casa.</h2>
+          <div className="exoN">
+            <figure><img src="/img/exercicio-ponte.webp" alt="Ponte de glúteo" loading="lazy" /><figcaption>Ponte de glúteo</figcaption></figure>
+            <figure><img src="/img/exercicio-coice.webp" alt="Coice de burro" loading="lazy" /><figcaption>Coice de burro</figcaption></figure>
+            <figure><img src="/img/exercicio-abducao.webp" alt="Abdução deitada" loading="lazy" /><figcaption>Abdução deitada</figcaption></figure>
+            <figure><img src="/img/exercicio-sumo.webp" alt="Agachamento sumô" loading="lazy" /><figcaption>Agachamento sumô</figcaption></figure>
+            <figure><img src="/img/exercicio-afundo.webp" alt="Afundo" loading="lazy" /><figcaption>Afundo</figcaption></figure>
+            <figure className="exoMais"><div><b>+16</b><span>variações no e-book</span></div></figure>
+          </div>
+        </section>
+
         {/* ===== O que recebe ===== */}
         <section className="secN">
           <p className="eyebrow">O que entra no pacote</p>
           <h2 className="h2N">Tudo dentro do telemóvel.</h2>
+          <figure className="mockN">
+            <img src="/img/mockup-produto.webp" alt="E-book Bumbum Empinado em 21 Dias no telemóvel e no tablet" loading="lazy" />
+          </figure>
           <ul className="packN">
             <li><b>E-book completo (51 páginas)</b><span>Guia dia a dia + anatomia + alimentação</span></li>
             <li><b>Plano de 21 dias passo a passo</b><span>Rotina diária de 20 min, exercício por exercício</span></li>
