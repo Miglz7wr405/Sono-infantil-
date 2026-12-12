@@ -71,14 +71,14 @@ export default function Oferta() {
                 playsInline
                 preload="auto"
                 controls={som}
-                poster="/video/vsl-poster.jpg"
+                poster="/video/vsl-drive-poster.jpg"
                 src={CONFIG.vslUrl}
               />
               {!som && (
                 <button className="vslTap" onClick={ligarSom} aria-label="Tocar o vídeo com som">
                   <span className="ring">▶</span>
                   <b>TOCA PARA OUVIR</b>
-                  <small>1 MINUTO · SOM DESLIGADO</small>
+                  <small>2 MINUTOS · SOM DESLIGADO</small>
                 </button>
               )}
             </div>

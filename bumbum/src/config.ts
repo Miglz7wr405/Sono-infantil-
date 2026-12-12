@@ -22,7 +22,7 @@ export const CONFIG = {
 
   // Vídeo de vendas (VSL). Substitua pelo URL do vídeo (ex.: /video/vsl.mp4 ou um link do YouTube/Vimeo).
   // Deixe "" enquanto não houver vídeo — mostra um placeholder elegante em vez de um player partido.
-  vslUrl: "/video/vsl.mp4",
+  vslUrl: "/video/vsl-drive.mp4",
 
   // Depoimentos — exemplos ilustrativos. Trocar por reais.
   depoimentos: [
