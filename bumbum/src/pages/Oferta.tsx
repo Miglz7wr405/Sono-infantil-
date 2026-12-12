@@ -190,7 +190,7 @@ export default function Oferta() {
             <img src="/img/mockup-produto.webp" alt="E-book Bumbum Empinado em 21 Dias no telemóvel e no tablet" loading="lazy" />
           </figure>
           <ul className="packN">
-            <li><b>E-book completo (51 páginas)</b><span>Guia dia a dia + anatomia + alimentação</span></li>
+            <li><b>E-book completo (89 páginas)</b><span>Guia dia a dia + anatomia + alimentação</span></li>
             <li><b>Plano de 21 dias passo a passo</b><span>Rotina diária de 20 min, exercício por exercício</span></li>
             <li><b>Versão casa + versão academia</b><span>Para quem treina em qualquer sítio</span></li>
             <li><b>Guia de alimentação moçambicana</b><span>Tabela de proteína + 10 receitas</span></li>
