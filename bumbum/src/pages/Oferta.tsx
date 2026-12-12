@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CONFIG, avisoEtico } from "../config";
 import { expirada, formatar, lerRespostas, precoAtual, restante } from "../lib/oferta";
@@ -18,6 +18,19 @@ export default function Oferta() {
   const r = lerRespostas();
   const [preco] = useState(precoAtual());
   const [t, setT] = useState(restante());
+  const [som, setSom] = useState(false);
+  const vref = useRef<HTMLVideoElement>(null);
+
+  function ligarSom() {
+    const v = vref.current;
+    if (!v) return;
+    v.muted = false;
+    v.volume = 1;
+    v.loop = false;
+    v.currentTime = 0;
+    void v.play();
+    setSom(true);
+  }
 
   useEffect(() => {
     const i = setInterval(() => { setT(restante()); }, 1000);
@@ -49,15 +62,25 @@ export default function Oferta() {
 
           {/* VSL (quando houver) — senão, imagem forte do método */}
           {CONFIG.vslUrl ? (
-            <div className="vidN">
+            <div className="vslFull">
               <video
-                controls
+                ref={vref}
+                autoPlay
+                muted
+                loop
                 playsInline
-                preload="metadata"
+                preload="auto"
+                controls={som}
                 poster="/video/vsl-poster.jpg"
                 src={CONFIG.vslUrl}
               />
-              <span className="vidN-hint">▶ Toca para ouvir · 1 minuto</span>
+              {!som && (
+                <button className="vslTap" onClick={ligarSom} aria-label="Tocar o vídeo com som">
+                  <span className="ring">▶</span>
+                  <b>TOCA PARA OUVIR</b>
+                  <small>1 MINUTO · SOM DESLIGADO</small>
+                </button>
+              )}
             </div>
           ) : (
             <figure className="heroImgN">
