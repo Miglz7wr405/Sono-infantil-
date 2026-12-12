@@ -12,7 +12,7 @@ export default function Urgencia() {
   }
   return (
     <div className="urgencia">
-      🔥 OFERTA ESPECIAL — termina em <span className="t">{formatar(t)}</span>
+      🔥 OFERTA ESPECIAL · termina em <span className="t">{formatar(t)}</span>
     </div>
   );
 }

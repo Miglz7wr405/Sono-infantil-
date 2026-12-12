@@ -8,8 +8,8 @@ export const CONFIG = {
   moeda: "MT",
   mostrarPrecoAntigo: false, // true → mostra "de 350 MT riscado". false → só 180 limpo.
   // Oferta: X minutos a contar desde a 1.ª vez que esta pessoa abre a página.
-  // Nunca recomeça. Quando acaba, o preço passa a precoAntigo.
-  minutosOferta: 15,
+  // Quando chega ao fim recomeça sozinha — a oferta nunca aparece como terminada.
+  minutosOferta: 30 * 24 * 60, // 30 dias
 
   // Número de WhatsApp: 258 + número, sem "+" nem espaços (ex.: "258852236070").
   whatsapp: "2588XXXXXXXX",
@@ -22,7 +22,7 @@ export const CONFIG = {
 
   // Vídeo de vendas (VSL). Substitua pelo URL do vídeo (ex.: /video/vsl.mp4 ou um link do YouTube/Vimeo).
   // Deixe "" enquanto não houver vídeo — mostra um placeholder elegante em vez de um player partido.
-  vslUrl: "/video/vsl-drive.mp4",
+  vslUrl: "/video/vsl-falando.mp4",
 
   // Depoimentos — exemplos ilustrativos. Trocar por reais.
   depoimentos: [

@@ -37,6 +37,19 @@ export default function Oferta() {
     return () => clearInterval(i);
   }, []);
 
+  // Botão fixo do fundo só aparece quando nem o vídeo nem outro botão de compra estão no ecrã
+  const [ctaVisivel, setCtaVisivel] = useState(true);
+  useEffect(() => {
+    const alvos = Array.from(document.querySelectorAll(".pageCta, .vslFull"));
+    const vis = new Set<Element>();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)));
+      setCtaVisivel(vis.size > 0);
+    });
+    alvos.forEach((a) => io.observe(a));
+    return () => io.disconnect();
+  }, []);
+
   const exp = expirada();
 
   return (
@@ -71,14 +84,14 @@ export default function Oferta() {
                 playsInline
                 preload="auto"
                 controls={som}
-                poster="/video/vsl-drive-poster.jpg"
+                poster="/video/vsl-falando-poster.jpg"
                 src={CONFIG.vslUrl}
               />
               {!som && (
                 <button className="vslTap" onClick={ligarSom} aria-label="Tocar o vídeo com som">
                   <span className="ring">▶</span>
                   <b>TOCA PARA OUVIR</b>
-                  <small>2 MINUTOS · SOM DESLIGADO</small>
+                  <small>VÍDEO CURTO · SOM DESLIGADO</small>
                 </button>
               )}
             </div>
@@ -92,7 +105,7 @@ export default function Oferta() {
             </figure>
           )}
 
-          <Link to="/pagamento" className="ctaN primary">
+          <Link to="/pagamento" className="ctaN primary pageCta">
             <span>QUERO O MEU PLANO</span>
             <small>{preco} {CONFIG.moeda} · pagamento único</small>
           </Link>
@@ -207,7 +220,7 @@ export default function Oferta() {
             ) : (
               <div className="pIn-cron off">Oferta terminada — preço mantém-se por tempo limitado</div>
             )}
-            <Link to="/pagamento" className="ctaN primary big">
+            <Link to="/pagamento" className="ctaN primary big pageCta">
               <span>COMPRAR AGORA</span>
               <small>e-Mola / M-Pesa</small>
             </Link>
@@ -243,7 +256,7 @@ export default function Oferta() {
         {/* ===== CTA Final ===== */}
         <section className="finalCtaN">
           <h3>Começa hoje. Em 21 dias vês a diferença no espelho.</h3>
-          <Link to="/pagamento" className="ctaN primary big">
+          <Link to="/pagamento" className="ctaN primary big pageCta">
             <span>SIM, QUERO O MEU PLANO</span>
             <small>{preco} {CONFIG.moeda} · Garantia de 7 dias</small>
           </Link>
@@ -254,7 +267,7 @@ export default function Oferta() {
       </div>
 
       {/* Sticky CTA no fundo */}
-      <div className="stickyN">
+      <div className={"stickyN" + (ctaVisivel ? " escondido" : "")}>
         <Link to="/pagamento" className="ctaN primary">
           <span>COMPRAR — {preco} {CONFIG.moeda}</span>
         </Link>

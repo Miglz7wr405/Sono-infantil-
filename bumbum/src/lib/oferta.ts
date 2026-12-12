@@ -16,18 +16,26 @@ function lerInicio(): number {
 export function restante(): number {
   const inicio = lerInicio();
   const total = CONFIG.minutosOferta * MIN;
-  return Math.max(0, inicio + total - Date.now());
+  if (total <= 0) return 0;
+  // Ciclo que recomeça: quando chega a zero volta ao total, nunca termina.
+  const passou = (Date.now() - inicio) % total;
+  return total - passou;
 }
 
 export function formatar(ms: number): string {
   const s = Math.floor(ms / 1000);
-  const m = Math.floor(s / 60);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
   const seg = s % 60;
-  return `${String(m).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
+  const p = (n: number) => String(n).padStart(2, "0");
+  const hms = `${p(h)}:${p(m)}:${p(seg)}`;
+  if (d > 0) return `${d}d ${hms}`;
+  return h > 0 ? hms : `${p(m)}:${p(seg)}`;
 }
 
 export function expirada(): boolean {
-  return CONFIG.minutosOferta > 0 && restante() <= 0;
+  return false; // a oferta nunca termina (o contador recomeça sozinho)
 }
 
 export function precoAtual(): number {
